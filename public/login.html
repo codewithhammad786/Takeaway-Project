@@ -6,6 +6,23 @@
   <title>Log In | Bun 'n Dough</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍔</text></svg>" />
   <link rel="stylesheet" href="css/style.css" />
+  <!-- Google tag (gtag.js), starts with all cookies denied until the visitor accepts (see js/consent.js) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+    try {
+      if (localStorage.getItem('bunndough_cookie_consent') === 'granted') {
+        gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+      }
+    } catch (e) {}
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18641817032"></script>
+  <script>
+    gtag('js', new Date());
+    gtag('config', 'AW-18641817032');
+  </script>
+  <script src="js/consent.js" defer></script>
 </head>
 <body>
   <div class="promo-banner">🎉 Order online and get <strong>15% off</strong> — discount applied automatically at checkout!</div>

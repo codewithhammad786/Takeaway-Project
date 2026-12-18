@@ -162,6 +162,10 @@ Paid orders can print on the shop's Epson receipt printer by themselves, with no
 
 Only orders paid after the feature goes live are queued, and only for 3 hours, so enabling the printer never reprints old orders. If the printer doesn't confirm a receipt within 2 minutes it is sent one more time, then left alone. Layout width and the £ sign can be tuned with the optional `RECEIPT_COLUMNS` (default 42; use 32 for 58mm paper) and `RECEIPT_CURRENCY` (set to `GBP` if £ prints wrongly) variables.
 
+### 9. Google Ads tag and cookie banner
+
+Every customer page (not `admin.html`) carries the Google tag `AW-18641817032` in its `<head>`, so Google Ads can count visits to the cart, checkout and order-confirmation pages as conversions (set up by page URL in Google Ads). It follows Google Consent Mode: everything starts **denied**, and `public/js/consent.js` shows a small Accept/Decline banner on a visitor's first visit, remembers the answer in their browser, tells Google, and adds a "Cookie settings" link to the footer so they can change it. To change the tag ID, edit the snippet in each page's `<head>`. Consider adding a privacy/cookie policy page for the banner to point to.
+
 ## How Ordering Works
 
 1. **Menu** (`menu.html`) — open to everyone, no login. Items are fetched from `GET /api/menu` and shown with a real photo (falls back to the item's emoji automatically if the photo fails to load). Items with more than one size show a dropdown; items with a flavour/topping choice show chips (radio for single-choice, checkboxes capped at the item's max for toppings). "Add to Cart" stores the selected variant + options in `localStorage` — the home page's deal carousels also have a quick-add button that opens the same customization modal.
