@@ -15,6 +15,8 @@ const customerRoutes = require('./routes/customers');
 const reviewRoutes = require('./routes/reviews');
 const marketingRoutes = require('./routes/marketing');
 const printerRoutes = require('./routes/printer');
+const siteRoutes = require('./routes/site');
+const adminReportsRoutes = require('./routes/adminReports');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -45,6 +47,8 @@ app.use(express.json());
 // The receipt printer polls every few seconds from the shop's IP, so it has to sit outside the
 // shared limiter below (it's protected by its own secret key instead). Disabled until PRINTER_KEY is set.
 app.use('/api/printer', printerRoutes);
+// Public read-only photos for the home page — also ahead of the limiter, since every home-page visit asks.
+app.use('/api/site', siteRoutes);
 
 // Baseline defense-in-depth on top of the tighter per-route limiters on /api/customers and
 // /api/admin/login — generous enough to never affect normal browsing/polling, just there to blunt
@@ -63,6 +67,7 @@ app.use(
 app.use('/api/menu', menuRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/admin', adminReportsRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/marketing', marketingRoutes);

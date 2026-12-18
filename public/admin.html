@@ -63,6 +63,10 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
               <span>Dashboard</span>
             </button>
+            <button type="button" class="admin-tab" data-tab="sales">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              <span>Sales Reports</span>
+            </button>
             <button type="button" class="admin-tab" data-tab="orders-new">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
               <span>New Orders</span>
@@ -79,6 +83,10 @@
             <button type="button" class="admin-tab" data-tab="images">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
               <span>Menu Images</span>
+            </button>
+            <button type="button" class="admin-tab" data-tab="photos">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              <span>Website Photos</span>
             </button>
             <button type="button" class="admin-tab" data-tab="reviews">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -136,6 +144,117 @@
                 </ol>
               </div>
             </div>
+          </div>
+
+          <div id="admin-tab-sales" class="admin-tab-panel" hidden>
+            <h1 class="admin-page-title">Sales Reports</h1>
+            <div class="sales-controls">
+              <div class="admin-filter">
+                <label for="sales-period">Period:</label>
+                <select id="sales-period">
+                  <option value="today">Today</option>
+                  <option value="yesterday">Yesterday</option>
+                  <option value="last_7_days">Last 7 days</option>
+                  <option value="last_30_days">Last 30 days</option>
+                  <option value="this_month" selected>This month</option>
+                  <option value="last_month">Last month</option>
+                  <option value="last_2_months">Last 2 months</option>
+                  <option value="last_3_months">Last 3 months</option>
+                  <option value="last_6_months">Last 6 months</option>
+                  <option value="last_12_months">Last 12 months (1 year)</option>
+                  <option value="this_year">This year</option>
+                  <option value="last_year">Last year</option>
+                  <option value="all_time">All time</option>
+                  <option value="custom">Choose dates…</option>
+                </select>
+              </div>
+              <div class="sales-custom" id="sales-custom" hidden>
+                <label for="sales-from">From</label>
+                <input type="date" id="sales-from" />
+                <label for="sales-to">To</label>
+                <input type="date" id="sales-to" />
+                <button type="button" class="btn btn-primary" id="sales-apply">Show</button>
+              </div>
+              <button type="button" class="btn btn-outline" id="sales-export">Download CSV</button>
+            </div>
+            <div id="sales-feedback" class="feedback" hidden></div>
+            <p class="admin-settings-hint" id="sales-range-note"></p>
+
+            <div class="dashboard-stats">
+              <div class="dashboard-stat-card">
+                <span class="dashboard-stat-label">Revenue</span>
+                <span class="dashboard-stat-value" id="sales-revenue">£0.00</span>
+              </div>
+              <div class="dashboard-stat-card">
+                <span class="dashboard-stat-label">Orders</span>
+                <span class="dashboard-stat-value" id="sales-orders">0</span>
+              </div>
+              <div class="dashboard-stat-card">
+                <span class="dashboard-stat-label">Average order</span>
+                <span class="dashboard-stat-value" id="sales-average">£0.00</span>
+              </div>
+              <div class="dashboard-stat-card">
+                <span class="dashboard-stat-label">vs previous period</span>
+                <span class="dashboard-stat-value" id="sales-change">—</span>
+                <span class="sales-change-note" id="sales-change-note"></span>
+              </div>
+            </div>
+
+            <div class="dashboard-panel">
+              <h3 id="sales-chart-title">Sales</h3>
+              <div class="sales-chart" id="sales-chart"><p class="loading">Loading…</p></div>
+            </div>
+
+            <div class="dashboard-grid">
+              <div class="dashboard-panel">
+                <h3>Delivery vs pickup</h3>
+                <div id="sales-by-type"></div>
+              </div>
+              <div class="dashboard-panel">
+                <h3>By branch</h3>
+                <div id="sales-by-branch"></div>
+              </div>
+            </div>
+
+            <div class="dashboard-grid">
+              <div class="dashboard-panel">
+                <h3>Top selling items</h3>
+                <ol class="dashboard-top-items" id="sales-top-items"><li class="loading">Loading…</li></ol>
+              </div>
+              <div class="dashboard-panel">
+                <h3>Extra figures</h3>
+                <ul class="sales-extras" id="sales-extras"></ul>
+              </div>
+            </div>
+            <p class="admin-settings-hint">Revenue is what customers paid (after the 15% online discount, including delivery fees) on paid orders only. Days follow UK time.</p>
+          </div>
+
+          <div id="admin-tab-photos" class="admin-tab-panel" hidden>
+            <h1 class="admin-page-title">Website Photos</h1>
+            <p class="admin-settings-hint">These are the two photos at the top of your home page. Upload your own pictures of your food. Photos from your phone are fine — they are resized automatically.</p>
+            <div class="photo-cards">
+              <div class="admin-settings-box photo-card" data-slot="heroMain">
+                <h3>Main photo (large)</h3>
+                <img class="photo-preview" alt="Current main photo" />
+                <p class="admin-settings-hint">Shown large and almost square. Best: one dish, close up, centred.</p>
+                <div class="admin-printer-actions">
+                  <label class="btn btn-primary">Upload photo<input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input hidden /></label>
+                  <button type="button" class="btn btn-outline" data-photo-reset>Use default photo</button>
+                </div>
+                <div class="feedback" data-photo-feedback hidden></div>
+              </div>
+              <div class="admin-settings-box photo-card" data-slot="heroAccent">
+                <h3>Small photo (corner)</h3>
+                <img class="photo-preview photo-preview-small" alt="Current small photo" />
+                <p class="admin-settings-hint">Shown small and square in the bottom-left corner. Best: a burger or another dish, centred.</p>
+                <div class="admin-printer-actions">
+                  <label class="btn btn-primary">Upload photo<input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input hidden /></label>
+                  <button type="button" class="btn btn-outline" data-photo-reset>Use default photo</button>
+                </div>
+                <div class="feedback" data-photo-feedback hidden></div>
+              </div>
+            </div>
+            <p class="admin-settings-hint">After uploading, refresh the home page to see the change. Part of each photo is cropped to fit, so keep the food in the middle.</p>
           </div>
 
           <div id="admin-tab-orders" class="admin-tab-panel" hidden>

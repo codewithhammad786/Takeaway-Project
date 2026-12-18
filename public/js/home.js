@@ -20,6 +20,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+// Photos the manager uploaded in Admin > Website Photos replace the built-in stock ones. The version
+// number in the address changes with every upload, so a new photo shows up straight away.
+async function applyCustomHeroPhotos() {
+  try {
+    const res = await fetch('/api/site/images');
+    if (!res.ok) return;
+    const versions = await res.json();
+    const main = document.getElementById('hero-photo');
+    const accent = document.getElementById('hero-photo-accent');
+    if (versions.heroMain && main) main.src = `/api/site/image/heroMain?v=${versions.heroMain}`;
+    if (versions.heroAccent && accent) accent.src = `/api/site/image/heroAccent?v=${versions.heroAccent}`;
+  } catch (err) {
+    // keep the built-in photos
+  }
+}
+document.addEventListener('DOMContentLoaded', applyCustomHeroPhotos);
+
 // Rotating background behind the hero — real dish photos already used elsewhere on the menu, so
 // nothing new/unverified. Crossfades every few seconds; a failed image just gets skipped rather
 // than showing a broken slide.

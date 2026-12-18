@@ -782,12 +782,10 @@ function switchAdminTab(tab) {
     btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
   });
   const isOrdersTab = tab.startsWith('orders-');
-  document.getElementById('admin-tab-dashboard').hidden = tab !== 'dashboard';
-  document.getElementById('admin-tab-orders').hidden = !isOrdersTab;
-  document.getElementById('admin-tab-images').hidden = tab !== 'images';
-  document.getElementById('admin-tab-reviews').hidden = tab !== 'reviews';
-  document.getElementById('admin-tab-deals').hidden = tab !== 'deals';
-  document.getElementById('admin-tab-settings').hidden = tab !== 'settings';
+  const panelId = isOrdersTab ? 'orders' : tab;
+  document.querySelectorAll('.admin-tab-panel').forEach((panel) => {
+    panel.hidden = panel.id !== `admin-tab-${panelId}`;
+  });
 
   if (isOrdersTab) {
     setOrdersView(tab.slice('orders-'.length));
@@ -808,6 +806,254 @@ function switchAdminTab(tab) {
   }
   if (tab === 'settings') {
     loadPrinterSettings();
+  }
+  if (tab === 'sales') {
+    loadSalesReport();
+  }
+  if (tab === 'photos') {
+    loadSitePhotos();
+  }
+}
+
+// ---------- Sales reports ----------
+let salesRequestId = 0;
+
+function showSalesFeedback(message) {
+  const feedback = document.getElementById('sales-feedback');
+  feedback.textContent = message || '';
+  feedback.className = 'feedback error';
+  feedback.hidden = !message;
+}
+
+function salesQueryString() {
+  const period = document.getElementById('sales-period').value;
+  const params = new URLSearchParams({ period });
+  if (period === 'custom') {
+    params.set('from', document.getElementById('sales-from').value);
+    params.set('to', document.getElementById('sales-to').value);
+  }
+  return params.toString();
+}
+
+function renderSalesChart(series, granularity) {
+  const container = document.getElementById('sales-chart');
+  const unit = { day: 'day', week: 'week', month: 'month' }[granularity];
+  document.getElementById('sales-chart-title').textContent = `Sales per ${unit}`;
+
+  if (!series.length || series.every((b) => b.revenue === 0)) {
+    container.innerHTML = '<p class="empty-state">No paid orders in this period.</p>';
+    return;
+  }
+
+  const width = 720;
+  const height = 260;
+  const padLeft = 8;
+  const padRight = 8;
+  const padTop = 26;
+  const padBottom = 44;
+  const max = Math.max(...series.map((b) => b.revenue));
+  const innerW = width - padLeft - padRight;
+  const innerH = height - padTop - padBottom;
+  const slot = innerW / series.length;
+  const barW = Math.max(2, Math.min(40, slot * 0.7));
+  const labelEvery = Math.ceil(series.length / 12);
+  const showValues = series.length <= 14;
+
+  const bars = series
+    .map((b, i) => {
+      const h = max ? (b.revenue / max) * innerH : 0;
+      const x = padLeft + slot * i + (slot - barW) / 2;
+      const y = padTop + innerH - h;
+      const cx = x + barW / 2;
+      const label =
+        i % labelEvery === 0
+          ? `<text class="chart-day-label" x="${cx.toFixed(1)}" y="${height - 22}" text-anchor="middle">${escapeHtml(b.label)}</text>`
+          : '';
+      const value =
+        showValues && b.revenue > 0
+          ? `<text class="chart-dot-label" x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle">${escapeHtml(formatCurrency(b.revenue))}</text>`
+          : '';
+      return `<g><title>${escapeHtml(b.label)}: ${escapeHtml(formatCurrency(b.revenue))} from ${b.orders} order(s)</title><rect class="sales-bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(h, b.revenue > 0 ? 1 : 0).toFixed(1)}" rx="3" />${value}${label}</g>`;
+    })
+    .join('');
+
+  container.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sales per ${unit}"><line class="chart-grid-line" x1="${padLeft}" y1="${padTop + innerH}" x2="${width - padRight}" y2="${padTop + innerH}" />${bars}</svg>`;
+}
+
+function renderShareRows(containerId, rows) {
+  const container = document.getElementById(containerId);
+  const total = rows.reduce((sum, r) => sum + r.revenue, 0);
+  if (!rows.length || total === 0) {
+    container.innerHTML = '<p class="empty-state">No sales yet.</p>';
+    return;
+  }
+  container.innerHTML = rows
+    .map((r) => {
+      const pct = total ? Math.round((r.revenue / total) * 100) : 0;
+      return `<div class="sales-share-row"><div class="sales-share-head"><span>${escapeHtml(r.name)}</span><strong>${escapeHtml(formatCurrency(r.revenue))}</strong></div><div class="sales-share-track"><div class="sales-share-fill" style="width: ${pct}%"></div></div><span class="sales-share-note">${r.orders} order(s) · ${pct}%</span></div>`;
+    })
+    .join('');
+}
+
+function renderSalesReport(report) {
+  const t = report.totals;
+  document.getElementById('sales-revenue').textContent = formatCurrency(t.revenue);
+  document.getElementById('sales-orders').textContent = t.orders;
+  document.getElementById('sales-average').textContent = formatCurrency(t.averageOrder);
+
+  const changeEl = document.getElementById('sales-change');
+  const noteEl = document.getElementById('sales-change-note');
+  changeEl.className = 'dashboard-stat-value';
+  if (report.previous && report.previous.revenueChangePercent !== null) {
+    const pct = report.previous.revenueChangePercent;
+    changeEl.textContent = `${pct > 0 ? '+' : ''}${pct}%`;
+    changeEl.classList.add(pct >= 0 ? 'sales-up' : 'sales-down');
+    noteEl.textContent = `Before: ${formatCurrency(report.previous.revenue)} from ${report.previous.orders} order(s)`;
+  } else {
+    changeEl.textContent = '—';
+    noteEl.textContent = report.previous ? 'Nothing sold in the period before.' : 'Not available for this period.';
+  }
+
+  const from = report.from ? new Date(report.from) : null;
+  const to = new Date(report.to);
+  const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
+  document.getElementById('sales-range-note').textContent = `${report.label}: ${from ? fmt(from) : 'first order'} to ${fmt(new Date(to.getTime() - 1))}`;
+
+  renderSalesChart(report.series, report.granularity);
+  renderShareRows('sales-by-type', report.byType);
+  renderShareRows('sales-by-branch', report.byBranch);
+
+  const top = document.getElementById('sales-top-items');
+  top.innerHTML = report.topItems.length
+    ? report.topItems
+        .map((item, i) => `<li><span class="dashboard-top-rank">#${i + 1}</span><span class="dashboard-top-name">${escapeHtml(item.name)}</span><strong>${item.quantity} sold</strong></li>`)
+        .join('')
+    : '<li class="empty-state">No sales yet.</li>';
+
+  document.getElementById('sales-extras').innerHTML = `
+    <li><span>Items sold</span><strong>${t.itemsSold}</strong></li>
+    <li><span>Delivery fees collected</span><strong>${escapeHtml(formatCurrency(t.deliveryFees))}</strong></li>
+    <li><span>Online discounts given</span><strong>${escapeHtml(formatCurrency(t.discount))}</strong></li>`;
+}
+
+async function loadSalesReport() {
+  const period = document.getElementById('sales-period').value;
+  document.getElementById('sales-custom').hidden = period !== 'custom';
+  if (period === 'custom' && (!document.getElementById('sales-from').value || !document.getElementById('sales-to').value)) {
+    return; // wait until both dates are chosen
+  }
+
+  showSalesFeedback('');
+  const requestId = ++salesRequestId;
+  try {
+    const report = await adminRequest(`/sales?${salesQueryString()}`);
+    if (requestId !== salesRequestId) return;
+    renderSalesReport(report);
+  } catch (err) {
+    if (requestId !== salesRequestId) return;
+    showSalesFeedback(err.message);
+  }
+}
+
+async function downloadSalesCsv() {
+  try {
+    const res = await fetch(`/api/admin/sales/export?${salesQueryString()}`, {
+      headers: { Authorization: `Bearer ${getAdminToken()}` },
+    });
+    if (!res.ok) {
+      let message = `Download failed (${res.status})`;
+      try {
+        message = (await res.json()).message || message;
+      } catch (e) {
+        // keep the generic message
+      }
+      throw new Error(message);
+    }
+    const blob = await res.blob();
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `bunndough-sales-${document.getElementById('sales-period').value}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  } catch (err) {
+    showSalesFeedback(err.message);
+  }
+}
+
+// ---------- Website photos ----------
+const DEFAULT_SITE_PHOTOS = {
+  heroMain: 'https://images.pexels.com/photos/1435907/pexels-photo-1435907.jpeg?auto=compress&cs=tinysrgb&w=900',
+  heroAccent: 'https://images.pexels.com/photos/2119758/pexels-photo-2119758.jpeg?auto=compress&cs=tinysrgb&w=500',
+};
+const SITE_PHOTO_MAX_SIDE = { heroMain: 1200, heroAccent: 700 };
+
+function photoCard(slot) {
+  return document.querySelector(`.photo-card[data-slot="${slot}"]`);
+}
+
+function showPhotoFeedback(slot, message, type) {
+  const feedback = photoCard(slot).querySelector('[data-photo-feedback]');
+  feedback.textContent = message;
+  feedback.className = `feedback ${type}`;
+  feedback.hidden = false;
+}
+
+function setPhotoPreview(slot, version) {
+  const img = photoCard(slot).querySelector('.photo-preview');
+  img.src = version ? `/api/site/image/${slot}?v=${version}` : DEFAULT_SITE_PHOTOS[slot];
+}
+
+async function loadSitePhotos() {
+  try {
+    const res = await fetch('/api/site/images', { cache: 'no-store' });
+    const versions = res.ok ? await res.json() : {};
+    Object.keys(DEFAULT_SITE_PHOTOS).forEach((slot) => setPhotoPreview(slot, versions[slot]));
+  } catch (err) {
+    Object.keys(DEFAULT_SITE_PHOTOS).forEach((slot) => setPhotoPreview(slot, null));
+  }
+}
+
+// Phone photos are often 5-10 MB. They are shrunk in the browser first (the page only ever shows
+// them small), which also makes the upload fast on a mobile connection.
+async function shrinkPhoto(file, maxSide) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not prepare that photo'))), 'image/jpeg', 0.86);
+  });
+}
+
+async function uploadSitePhoto(slot, file) {
+  showPhotoFeedback(slot, 'Uploading…', 'success');
+  try {
+    const blob = await shrinkPhoto(file, SITE_PHOTO_MAX_SIDE[slot]);
+    const formData = new FormData();
+    formData.append('image', blob, 'photo.jpg');
+    const { version } = await adminRequest(`/site-images/${slot}`, { method: 'POST', body: formData });
+    setPhotoPreview(slot, version);
+    showPhotoFeedback(slot, 'Saved. Your home page now shows this photo.', 'success');
+  } catch (err) {
+    showPhotoFeedback(slot, `Could not save that photo: ${err.message}`, 'error');
+  }
+}
+
+async function resetSitePhoto(slot) {
+  if (!confirm('Go back to the default photo?')) return;
+  try {
+    await adminRequest(`/site-images/${slot}`, { method: 'DELETE' });
+    setPhotoPreview(slot, null);
+    showPhotoFeedback(slot, 'Back to the default photo.', 'success');
+  } catch (err) {
+    showPhotoFeedback(slot, err.message, 'error');
   }
 }
 
@@ -957,6 +1203,21 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       showPrinterFeedback(err.message, 'error');
     }
+  });
+
+  document.getElementById('sales-period').addEventListener('change', loadSalesReport);
+  document.getElementById('sales-apply').addEventListener('click', loadSalesReport);
+  document.getElementById('sales-export').addEventListener('click', downloadSalesCsv);
+
+  document.querySelectorAll('.photo-card').forEach((card) => {
+    const slot = card.getAttribute('data-slot');
+    const input = card.querySelector('[data-photo-input]');
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if (file) await uploadSitePhoto(slot, file);
+      input.value = '';
+    });
+    card.querySelector('[data-photo-reset]').addEventListener('click', () => resetSitePhoto(slot));
   });
 
   const printerIpInput = document.getElementById('admin-printer-ip');
