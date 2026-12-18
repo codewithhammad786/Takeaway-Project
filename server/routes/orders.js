@@ -6,7 +6,7 @@ const { buildOrderItems, computeTotals, OrderValidationError } = require('../uti
 const { resolveDeliveryPricing } = require('../utils/distance');
 const { normalizePhone } = require('../utils/twilioVerify');
 const { sendOrderPaidWhatsApp } = require('../utils/whatsapp');
-const { isShopOpen, isDeliveryAvailable, getBusinessDayKey } = require('../utils/businessHours');
+const { isShopOpen, isDeliveryAvailable, closingLabelFor, getBusinessDayKey } = require('../utils/businessHours');
 
 const router = express.Router();
 
@@ -76,11 +76,11 @@ router.post('/', async (req, res, next) => {
   try {
     const { customerName, phone, email, branch, orderType, address, city, postcode, notes, items } = req.body;
 
-    if (!isShopOpen()) {
-      return res.status(400).json({ message: "We're closed right now — online ordering runs 3pm–8am. Please come back after 3pm." });
-    }
     if (!['Birmingham', 'Stoke-on-Trent'].includes(branch)) {
       return res.status(400).json({ message: 'Please choose a branch (Birmingham or Stoke-on-Trent)' });
+    }
+    if (!isShopOpen(branch)) {
+      return res.status(400).json({ message: `We're closed right now — online ordering for ${branch} runs 12pm–${closingLabelFor(branch)}. Please come back after 12pm.` });
     }
     if (!customerName || !customerName.trim()) {
       return res.status(400).json({ message: 'Customer name is required' });
@@ -94,8 +94,8 @@ router.post('/', async (req, res, next) => {
     if (!['Delivery', 'Pickup'].includes(orderType)) {
       return res.status(400).json({ message: 'Order type must be Delivery or Pickup' });
     }
-    if (orderType === 'Delivery' && !isDeliveryAvailable()) {
-      return res.status(400).json({ message: 'Delivery is only available from 7pm to 8am — please switch to Pickup, or try again after 7pm.' });
+    if (orderType === 'Delivery' && !isDeliveryAvailable(branch)) {
+      return res.status(400).json({ message: `Delivery is only available from 7pm to ${closingLabelFor(branch)} — please switch to Pickup, or try again after 7pm.` });
     }
     if (orderType === 'Delivery' && (!address || !address.trim() || !city || !city.trim())) {
       return res.status(400).json({ message: 'Address and city are required for delivery orders' });

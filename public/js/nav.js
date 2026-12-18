@@ -12,7 +12,7 @@ function renderLiveStatus() {
   }
 
   badge.className = `live-status ${open ? 'live-status-open' : 'live-status-closed'}`;
-  badge.innerHTML = `<span class="live-status-dot"></span>${open ? 'Open Now' : 'Closed · Opens 15:00'}`;
+  badge.innerHTML = `<span class="live-status-dot"></span>${open ? 'Open Now' : 'Closed · Opens 12:00'}`;
 }
 
 // Adds a raised, slightly denser look to the sticky header once the page has scrolled, and shows/

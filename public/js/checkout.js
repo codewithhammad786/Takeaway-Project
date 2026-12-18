@@ -13,7 +13,7 @@ function currentOrderType() {
   return checked ? checked.value : 'Delivery';
 }
 
-// We're open 15:00–08:00, but Delivery only runs 19:00–08:00 — 15:00–19:00 is Pickup-only. This
+// We're open 12:00–08:00, but Delivery only runs 19:00–08:00 — 12:00–19:00 is Pickup-only. This
 // keeps the Delivery radio in sync with that, disabling it (and bumping the selection to Pickup if
 // it was selected) whenever Delivery isn't currently available.
 function applyDeliveryAvailability() {
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (!isShopOpen()) {
-    showCheckoutFeedback("We're closed right now — online ordering runs 3pm–8am. Please come back after 3pm.", 'error');
+    showCheckoutFeedback(`We're closed right now — online ordering runs 12pm–${closingLabelFor()}. Please come back after 12pm.`, 'error');
     placeOrderBtn.disabled = true;
     form.querySelectorAll('input, textarea').forEach((el) => (el.disabled = true));
     return;
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyDeliveryAvailability();
   renderCheckoutSummary();
   scheduleDeliveryQuote();
-  // Re-checked every minute so a customer sitting on this page across the 3pm/7pm/8am boundaries
+  // Re-checked every minute so a customer sitting on this page across the 12pm/7pm/8am boundaries
   // sees the order-type options and closed message update without needing to reload.
   setInterval(() => {
     applyDeliveryAvailability();
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (!isShopOpen()) {
-      showCheckoutFeedback("We're closed right now — online ordering runs 3pm–8am. Please come back after 3pm.", 'error');
+      showCheckoutFeedback(`We're closed right now — online ordering runs 12pm–${closingLabelFor()}. Please come back after 12pm.`, 'error');
       return;
     }
 
