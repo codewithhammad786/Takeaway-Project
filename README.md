@@ -199,3 +199,12 @@ The cart lives in the browser's `localStorage`, not on the server, so it isn't s
 Payment confirmation happens when the customer's browser returns from Stripe rather than via a Stripe webhook, which is simpler to run locally but means a payment that succeeds right as the customer closes the tab before redirecting back could leave an order stuck as "Unpaid" in the admin page even though Stripe charged the card — a production deployment would add a webhook (`checkout.session.completed`) as a backstop. The admin page uses a single shared staff password rather than per-staff accounts (no rate-limiting on login attempts either). Pizza base upgrades (garlic/BBQ base) and stuffed crust are mentioned on the real leaflet but aren't sold as priced add-ons here, since their price depends on the pizza size — these would be natural next features to add if extending the project.
 
 Reviews are open to anyone (no login required) so genuine walk-in/phone customers can leave feedback too, which also means they aren't tied to a verified order — that's why every review is held for staff approval on the **Reviews** tab before it appears on `contact.html`, as a basic spam/abuse safeguard.
+
+## Only Birmingham for now
+
+The shop is currently trading from Birmingham only, so customers are never asked to pick a branch. To bring a second branch (e.g. Stoke-on-Trent) back:
+
+1. Add it to `ENABLED_BRANCHES` in **both** `public/js/auth.js` and `server/utils/branches.js`.
+2. Restore the Stoke location card, footer note and structured-data entry on the public pages (they are in the git history before the "Birmingham only for now" commit).
+
+Old Stoke orders stay visible in the admin panel, and the Stoke opening hours (`CLOSING_HOUR` in `server/utils/businessHours.js`) are kept ready.

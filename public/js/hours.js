@@ -24,6 +24,10 @@ const CLOSING_HOUR = { Birmingham: 8, 'Stoke-on-Trent': 5 };
 
 // The branch this visitor chose on the branch page (saved in their browser), if any.
 function getSelectedBranch() {
+  if (typeof getGuestDetails === 'function') {
+    const details = getGuestDetails();
+    return (details && details.branch) || null;
+  }
   try {
     const saved = JSON.parse(localStorage.getItem('bunndough_guest_details') || 'null');
     return (saved && saved.branch) || null;

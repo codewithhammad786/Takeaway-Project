@@ -1184,6 +1184,12 @@ body.home-page .section-eyebrow {
   margin: 4px 0 26px;
 }
 
+/* One branch only: a single centred card instead of a half-empty two-column grid. */
+.locations-grid.locations-grid-single {
+  grid-template-columns: minmax(0, 520px);
+  justify-content: center;
+}
+
 .location-card {
   position: relative;
   background: var(--color-card);

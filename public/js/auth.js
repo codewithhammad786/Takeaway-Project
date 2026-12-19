@@ -6,12 +6,22 @@
 // checkout.html can prefill a returning customer's details — they're never required by the gate.
 const GUEST_DETAILS_KEY = 'bunndough_guest_details';
 
+// Branches currently taking online orders (server/utils/branches.js must match). With exactly one,
+// nobody is asked to choose: it is picked for them, so the "choose your branch" page never shows —
+// even for a returning visitor whose browser still remembers Stoke-on-Trent. To bring a second
+// branch back, add it here and in server/utils/branches.js.
+const ENABLED_BRANCHES = ['Birmingham'];
+
 function getGuestDetails() {
+  let saved = null;
   try {
-    return JSON.parse(localStorage.getItem(GUEST_DETAILS_KEY) || 'null');
+    saved = JSON.parse(localStorage.getItem(GUEST_DETAILS_KEY) || 'null');
   } catch (e) {
-    return null;
+    saved = null;
   }
+  if (ENABLED_BRANCHES.length === 1) return { ...(saved || {}), branch: ENABLED_BRANCHES[0] };
+  if (saved && saved.branch && !ENABLED_BRANCHES.includes(saved.branch)) return { ...saved, branch: undefined };
+  return saved;
 }
 
 function hasGuestDetails() {

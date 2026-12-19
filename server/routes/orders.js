@@ -4,6 +4,7 @@ const User = require('../models/User');
 const stripe = require('../config/stripe');
 const { buildOrderItems, computeTotals, OrderValidationError } = require('../utils/pricing');
 const { resolveDeliveryPricing } = require('../utils/distance');
+const { branchProblem } = require('../utils/branches');
 const { normalizePhone } = require('../utils/twilioVerify');
 const { sendOrderPaidWhatsApp } = require('../utils/whatsapp');
 const { isShopOpen, isDeliveryAvailable, closingLabelFor, getBusinessDayKey } = require('../utils/businessHours');
@@ -25,8 +26,8 @@ const DELIVERY_QUOTE_ERROR_MESSAGES = {
 router.post('/delivery-quote', async (req, res, next) => {
   try {
     const { branch, postcode } = req.body;
-    if (!['Birmingham', 'Stoke-on-Trent'].includes(branch)) {
-      return res.status(400).json({ message: 'Please choose a branch (Birmingham or Stoke-on-Trent)' });
+    if (branchProblem(branch)) {
+      return res.status(400).json({ message: branchProblem(branch) });
     }
 
     const quote = await resolveDeliveryPricing(branch, postcode);
@@ -76,8 +77,8 @@ router.post('/', async (req, res, next) => {
   try {
     const { customerName, phone, email, branch, orderType, address, city, postcode, notes, items } = req.body;
 
-    if (!['Birmingham', 'Stoke-on-Trent'].includes(branch)) {
-      return res.status(400).json({ message: 'Please choose a branch (Birmingham or Stoke-on-Trent)' });
+    if (branchProblem(branch)) {
+      return res.status(400).json({ message: branchProblem(branch) });
     }
     if (!isShopOpen(branch)) {
       return res.status(400).json({ message: `We're closed right now — online ordering for ${branch} runs 12pm–${closingLabelFor(branch)}. Please come back after 12pm.` });
