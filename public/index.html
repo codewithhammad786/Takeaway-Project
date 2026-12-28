@@ -3,33 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bun 'n Dough | Pizza, Burger and Grill</title>
+  <title>Bun 'n Dough | Pizza, Burgers & Grill in Birmingham</title>
   <meta name="description" content="Bun 'n Dough — pizza, burgers, grills, kebabs and more, in Birmingham. Order online for delivery or pickup." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍔</text></svg>" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#141414" />
+  <link rel="canonical" href="https://www.bunndough.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Bun 'n Dough" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:title" content="Bun 'n Dough | Pizza, Burgers & Grill in Birmingham" />
+  <meta property="og:description" content="Bun 'n Dough — pizza, burgers, grills, kebabs and more, in Birmingham. Order online for delivery or pickup." />
+  <meta property="og:url" content="https://www.bunndough.com/" />
+  <meta property="og:image" content="https://www.bunndough.com/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Bun 'n Dough: pizza, burgers and grill in Birmingham" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bun 'n Dough | Pizza, Burgers & Grill in Birmingham" />
+  <meta name="twitter:description" content="Bun 'n Dough — pizza, burgers, grills, kebabs and more, in Birmingham. Order online for delivery or pickup." />
+  <meta name="twitter:image" content="https://www.bunndough.com/og-image.jpg" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/home.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": "https://bunndough.com/#website",
-        "url": "https://bunndough.com/",
+        "@id": "https://www.bunndough.com/#website",
+        "url": "https://www.bunndough.com/",
         "name": "Bun 'n Dough",
         "description": "Order pizza, burgers and grill online for delivery or pickup from Bun 'n Dough — Birmingham."
       },
       {
         "@type": "Restaurant",
-        "@id": "https://bunndough.com/#birmingham",
+        "@id": "https://www.bunndough.com/#birmingham",
         "name": "Bun 'n Dough - Birmingham",
-        "image": "https://images.pexels.com/photos/1435907/pexels-photo-1435907.jpeg?auto=compress&cs=tinysrgb&w=900",
-        "url": "https://bunndough.com/contact.html",
+        "image": "https://www.bunndough.com/og-image.jpg",
+        "logo": "https://www.bunndough.com/icon-512.png",
+        "url": "https://www.bunndough.com/contact.html",
         "telephone": "+441214484142",
         "email": "info@bunndough.com",
         "servesCuisine": ["Pizza", "Burgers", "Grill", "Kebab", "Persian"],
         "priceRange": "££",
         "acceptsReservations": false,
-        "hasMenu": "https://bunndough.com/menu.html",
+        "potentialAction": { "@type": "OrderAction", "target": { "@type": "EntryPoint", "urlTemplate": "https://www.bunndough.com/menu.html", "actionPlatform": ["http://schema.org/DesktopWebPlatform", "http://schema.org/MobileWebPlatform"] }, "deliveryMethod": ["http://purl.org/goodrelations/v1#DeliveryModeOwnFleet", "http://purl.org/goodrelations/v1#DeliveryModePickUp"] },
+        "hasMenu": "https://www.bunndough.com/menu.html",
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "40 Horse Fair",
@@ -114,105 +136,131 @@
   </div>
 
   <main>
-    <section class="hero">
-      <div class="hero-slideshow" id="hero-slideshow"></div>
-      <div class="hero-overlay"></div>
-      <div class="container hero-inner">
-        <div class="hero-text">
-          <p class="hero-eyebrow">Pizza · Burger · Grill</p>
-          <h1>Where Craving<br />Meets Comfort.</h1>
-          <p>Peri peri grills, Persian kebabs, oven-baked pizza and loaded burgers — cooked fresh and delivered hot to your door.</p>
-          <div class="hero-actions">
-            <a href="menu.html" class="btn btn-primary">Order Now</a>
-            <a href="#popular" class="btn btn-outline">View Popular Picks</a>
+    <!-- ============ HERO ============ -->
+    <section class="hp-hero">
+      <div class="container hp-hero-inner">
+        <div class="hp-hero-text">
+          <p class="hp-eyebrow"><span class="hp-eyebrow-dot" aria-hidden="true"></span>Birmingham · Pizza · Burger · Grill</p>
+          <h1>Hot, fresh &amp; loaded — <span class="hp-accent">made to order.</span></h1>
+          <p class="hp-lead">Oven-baked pizza, flame-grilled burgers, peri peri chicken and Persian kebabs. Order online in a minute and save 15% on every order.</p>
+          <div class="hp-actions">
+            <a href="menu.html" class="btn btn-primary hp-btn-lg">Order Now</a>
+            <a href="menu.html?category=Today%27s%20Offers" class="btn hp-btn-bogof hp-btn-lg">🎁 Buy One Get One Free</a>
           </div>
-          <ul class="hero-stats">
-            <li><strong>15%</strong><span>Off every online order</span></li>
-            <li><strong>12:00–08:00</strong><span>Open every day</span></li>
-            <li><strong>75+</strong><span>Dishes on the menu</span></li>
+          <ul class="hp-checks">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>15% off every online order</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Open daily until 08:00</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Collection &amp; delivery</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Secure card checkout</li>
           </ul>
         </div>
-        <div class="hero-photo-wrap">
-          <span class="hero-photo-badge">🔥 Fresh Off The Grill</span>
-          <img
-            class="hero-photo hero-photo-main"
-            src="https://images.pexels.com/photos/1435907/pexels-photo-1435907.jpeg?auto=compress&cs=tinysrgb&w=900"
-            alt="Oven-baked pizza, fresh from the oven"
-            id="hero-photo"
-          />
-          <img
-            class="hero-photo hero-photo-accent"
-            src="https://images.pexels.com/photos/2119758/pexels-photo-2119758.jpeg?auto=compress&cs=tinysrgb&w=500"
-            alt="Loaded flame-grilled burger"
-            id="hero-photo-accent"
-          />
+        <div class="hp-hero-art">
+          <figure class="hp-photo hp-photo-main"><img id="hero-photo" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Fresh oven-baked pizza from Bun 'n Dough" /></figure>
+          <figure class="hp-photo hp-photo-a"><img id="hero-photo-accent" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Loaded flame-grilled burger" /></figure>
+          <figure class="hp-photo hp-photo-b"><img id="hero-photo-third" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Munch box with pizza, burger, fries and a drink" /></figure>
+          <span class="hp-sticker hp-sticker-bogof" aria-hidden="true">BUY 1<br />GET 1<br />FREE</span>
+          <span class="hp-sticker hp-sticker-save" aria-hidden="true">15% OFF <small>online</small></span>
           <div class="hero-emoji" id="hero-emoji-fallback" hidden aria-hidden="true">🍕🍔🍗</div>
         </div>
       </div>
     </section>
 
-    <section class="trust-bar">
-      <div class="container trust-bar-inner">
-        <div class="trust-item">
-          <span class="trust-icon">⭐</span>
-          <div class="trust-text">
-            <strong id="trust-rating">New to reviews!</strong>
-            <span id="trust-rating-sub">Be the first to rate us</span>
-          </div>
+    <!-- ============ TRUST STRIP ============ -->
+    <section class="hp-trust" aria-label="Why customers trust us">
+      <div class="container hp-trust-inner">
+        <div class="hp-trust-item">
+          <span class="hp-trust-icon">⭐</span>
+          <div><strong id="trust-rating">New to reviews!</strong><span id="trust-rating-sub">Be the first to rate us</span></div>
         </div>
-        <div class="trust-item">
-          <span class="trust-icon">🎉</span>
-          <div class="trust-text">
-            <strong>Est. 2022</strong>
-            <span>Serving Birmingham</span>
-          </div>
+        <div class="hp-trust-item">
+          <span class="hp-trust-icon">📍</span>
+          <div><strong>Est. 2022</strong><span>Horse Fair, Birmingham</span></div>
         </div>
-        <div class="trust-item">
-          <span class="trust-icon">🔥</span>
-          <div class="trust-text">
-            <strong>Fresh &amp; Fast</strong>
-            <span>Cooked to order</span>
-          </div>
+        <div class="hp-trust-item">
+          <span class="hp-trust-icon">🔥</span>
+          <div><strong>Cooked fresh</strong><span>Made to order, every time</span></div>
         </div>
-        <div class="trust-item">
-          <span class="trust-icon">💯</span>
-          <div class="trust-text">
-            <strong>Trusted Service</strong>
-            <span>Loved by locals</span>
-          </div>
+        <div class="hp-trust-item">
+          <span class="hp-trust-icon">🔒</span>
+          <div><strong>Secure payment</strong><span>Powered by Stripe</span></div>
         </div>
       </div>
     </section>
 
-    <section class="section deals-section" id="deals">
-      <div class="section-bg-photo" aria-hidden="true"></div>
+    <!-- ============ BUY ONE GET ONE FREE ============ -->
+    <section class="hp-section" id="deals">
       <div class="container">
-        <div class="deals-header">
-          <div>
-            <h2 class="section-title deals-title">🎉 Today's Deals</h2>
-            <p class="section-subtitle deals-subtitle">Limited-time offers — grab them before they're gone.</p>
+        <div class="hp-bogof-banner">
+          <span class="hp-bogof-badge" aria-hidden="true">BUY 1<br />GET 1</span>
+          <div class="hp-bogof-copy">
+            <h2>🎉 Buy One Get One Free 🎁</h2>
+            <p>Two for the price of one on burgers, wraps, kebabs, pizzas, calzones and milkshakes — and you can upgrade both to a Meal, Large or a bigger size.</p>
           </div>
-          <a href="menu.html?category=Popular%20Deals" class="deals-see-all">See all</a>
+          <a href="menu.html?category=Today%27s%20Offers" class="btn btn-primary hp-btn-lg">See all offers</a>
         </div>
         <div class="deals-carousel-wrap">
           <button class="deals-arrow deals-arrow-prev" id="deals-prev" aria-label="Scroll left" type="button">←</button>
           <div class="deals-carousel" id="deals-carousel">
-            <p class="loading">Loading deals…</p>
+            <p class="loading">Loading offers…</p>
           </div>
           <button class="deals-arrow deals-arrow-next" id="deals-next" aria-label="Scroll right" type="button">→</button>
         </div>
       </div>
     </section>
 
-    <section class="section" id="popular">
-      <div class="section-bg-photo" aria-hidden="true"></div>
+    <!-- ============ BROWSE BY CATEGORY ============ -->
+    <section class="hp-section hp-section-alt" id="categories">
       <div class="container">
-        <div class="deals-header">
+        <div class="hp-head">
           <div>
-            <h2 class="section-title deals-title">⭐ Popular Picks</h2>
-            <p class="section-subtitle deals-subtitle">Our customers' favorites, ready to order.</p>
+            <p class="hp-kicker">Explore the menu</p>
+            <h2 class="hp-title">What are you craving?</h2>
           </div>
-          <a href="menu.html" class="deals-see-all">See all</a>
+          <a href="menu.html" class="hp-see-all">Full menu →</a>
+        </div>
+        <div class="hp-cat-grid" id="hp-categories"></div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="hp-section" id="how-it-works">
+      <div class="container">
+        <div class="hp-head hp-head-center">
+          <div>
+            <p class="hp-kicker">Simple &amp; quick</p>
+            <h2 class="hp-title">Order in three easy steps</h2>
+          </div>
+        </div>
+        <ol class="hp-steps">
+          <li class="hp-step">
+            <span class="hp-step-num">1</span>
+            <h3>Choose your food</h3>
+            <p>Browse the menu, pick your size, toppings, sauces and sides — exactly how you like it.</p>
+          </li>
+          <li class="hp-step">
+            <span class="hp-step-num">2</span>
+            <h3>Pay securely online</h3>
+            <p>Check out with your card through Stripe. Your 15% online discount is applied automatically.</p>
+          </li>
+          <li class="hp-step">
+            <span class="hp-step-num">3</span>
+            <h3>Collect or get it delivered</h3>
+            <p>We cook it fresh to order, then you collect it hot or have it brought to your door.</p>
+          </li>
+        </ol>
+        <div class="hp-center-cta"><a href="menu.html" class="btn btn-primary hp-btn-lg">Start your order</a></div>
+      </div>
+    </section>
+
+    <!-- ============ POPULAR PICKS ============ -->
+    <section class="hp-section hp-section-alt" id="popular">
+      <div class="container">
+        <div class="hp-head">
+          <div>
+            <p class="hp-kicker">Customer favourites</p>
+            <h2 class="hp-title">⭐ Popular Picks</h2>
+          </div>
+          <a href="menu.html" class="hp-see-all">See all →</a>
         </div>
         <div class="deals-carousel-wrap">
           <button class="deals-arrow deals-arrow-prev" id="popular-prev" aria-label="Scroll left" type="button">←</button>
@@ -224,71 +272,107 @@
       </div>
     </section>
 
-    <section class="section section-alt">
-      <div class="section-bg-photo" aria-hidden="true"></div>
+    <!-- ============ MORE DEALS ============ -->
+    <section class="hp-section" id="more-deals">
       <div class="container">
-        <p class="section-eyebrow">🍽️ The Bun 'n Dough Difference</p>
-        <h2 class="section-title">Why Choose Us</h2>
-        <p class="section-subtitle">Six reasons Birmingham keeps coming back.</p>
-        <div class="feature-grid">
-          <div class="feature-card">
-            <span class="sticker sticker-hot feature-sticker">🔥 Popular</span>
-            <div class="feature-icon">🔥</div>
-            <h3>Fresh Off the Grill</h3>
-            <p>Peri peri chicken, Persian kebabs and lamb chops flame-grilled to order.</p>
+        <div class="hp-head">
+          <div>
+            <p class="hp-kicker">More ways to save</p>
+            <h2 class="hp-title">Deals you'll love</h2>
           </div>
-          <div class="feature-card">
-            <span class="sticker sticker-hot feature-sticker">🍕 Fan Favorite</span>
-            <div class="feature-icon">🍕</div>
-            <h3>Oven-Baked Pizza</h3>
-            <p>13 signature pizzas, or build your own with up to 4 toppings.</p>
+          <a href="menu.html?category=Popular%20Deals" class="hp-see-all">See all →</a>
+        </div>
+        <div class="deals-carousel-wrap">
+          <button class="deals-arrow deals-arrow-prev" id="more-deals-prev" aria-label="Scroll left" type="button">←</button>
+          <div class="deals-carousel" id="more-deals-carousel">
+            <p class="loading">Loading deals…</p>
           </div>
-          <div class="feature-card">
-            <span class="sticker sticker-value feature-sticker">🌙 Open Late</span>
-            <div class="feature-icon">⚡</div>
-            <h3>Late-Night Cravings</h3>
-            <p>Open every day from 12:00 until 08:00 — we're here when you need us.</p>
+          <button class="deals-arrow deals-arrow-next" id="more-deals-next" aria-label="Scroll right" type="button">→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WHY CHOOSE US ============ -->
+    <section class="hp-section hp-section-alt" id="why-us">
+      <div class="container">
+        <div class="hp-head hp-head-center">
+          <div>
+            <p class="hp-kicker">The Bun 'n Dough difference</p>
+            <h2 class="hp-title">Why Birmingham keeps coming back</h2>
           </div>
-          <div class="feature-card">
-            <span class="sticker sticker-value feature-sticker">💰 Best Value</span>
-            <div class="feature-icon">💰</div>
-            <h3>15% Off Online</h3>
-            <p>Order through this website and save 15% automatically, every time.</p>
+        </div>
+        <div class="hp-why-grid">
+          <div class="hp-why-card">
+            <span class="hp-why-icon">🔥</span>
+            <h3>Cooked fresh to order</h3>
+            <p>Peri peri chicken, Persian kebabs, oven-baked pizza and loaded burgers — never sitting under a lamp.</p>
           </div>
-          <div class="feature-card">
-            <span class="sticker sticker-value feature-sticker">🔒 Protected</span>
-            <div class="feature-icon">🔒</div>
-            <h3>Secure Checkout</h3>
-            <p>Every card payment runs through Stripe's encrypted checkout — we never see or store your card details.</p>
+          <div class="hp-why-card">
+            <span class="hp-why-icon">🌙</span>
+            <h3>Open late, every day</h3>
+            <p>Open daily until 08:00, so late-night cravings are covered whenever they hit.</p>
           </div>
-          <div class="feature-card">
-            <span class="sticker sticker-hot feature-sticker">⚡ Your Choice</span>
-            <div class="feature-icon">🚗</div>
-            <h3>Delivery or Pickup</h3>
-            <p>Get it brought to your door from £15, or skip the fee and collect it fresh in-store.</p>
+          <div class="hp-why-card">
+            <span class="hp-why-icon">💰</span>
+            <h3>15% off online</h3>
+            <p>Order through this website and the discount is applied automatically, every single time.</p>
+          </div>
+          <div class="hp-why-card">
+            <span class="hp-why-icon">🚗</span>
+            <h3>Collect or delivered</h3>
+            <p>Pick it up fresh in store, or have it brought to your door. Your choice at checkout.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="contact">
-      <div class="section-bg-photo" aria-hidden="true"></div>
+    <!-- ============ REVIEWS (only shown once real reviews exist) ============ -->
+    <section class="hp-section" id="reviews" hidden>
       <div class="container">
-        <p class="section-eyebrow">📍 Find Us</p>
-        <h2 class="section-title">Our Locations</h2>
-        <p class="section-subtitle">Serving fresh pizza, burgers and grills.</p>
-
-        <div class="locations-grid locations-grid-single">
-          <div class="location-card location-card-main">
-            <span class="location-badge">Main Branch</span>
-            <h3>Birmingham</h3>
-            <ul class="location-details">
-              <li><svg class="footer-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg> <a href="https://maps.google.com/?q=40+Horse+Fair,+Birmingham+B1+1DA" target="_blank" rel="noopener">40 Horse Fair, Birmingham B1 1DA</a></li>
-              <li><svg class="footer-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <a href="tel:01214484142">0121 448 4142</a></li>
-              <li><svg class="footer-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Every day, 12:00 – 08:00</li>
-            </ul>
+        <div class="hp-head hp-head-center">
+          <div>
+            <p class="hp-kicker" id="hp-reviews-summary">Customer reviews</p>
+            <h2 class="hp-title">What our customers say</h2>
           </div>
         </div>
+        <div class="hp-reviews-grid" id="hp-reviews-grid"></div>
+        <div class="hp-center-cta"><a href="contact.html" class="btn btn-outline">Read more &amp; leave a review</a></div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT + FIND US ============ -->
+    <section class="hp-section hp-section-alt" id="about">
+      <div class="container hp-visit" id="find-us">
+        <div class="hp-visit-text">
+          <p class="hp-kicker">About us</p>
+          <h2 class="hp-title">Pizza, Burgers &amp; Grills in Birmingham</h2>
+          <p>Bun 'n Dough is a Birmingham takeaway on Horse Fair (B1 1DA) serving oven-baked pizza, flame-grilled burgers, peri peri chicken, Persian kebabs, wraps and munch boxes, cooked fresh to order. Collect from 12:00 or get it delivered from 19:00, every day until 08:00, and save 15% on every order placed on this website. Build your own pizza with up to four toppings, pick a munch box deal, or grab a burger and fries.</p>
+          <a href="menu.html" class="btn btn-primary">Order Now</a>
+        </div>
+        <div class="hp-visit-card">
+          <span class="hp-visit-badge">Find us</span>
+          <h3>Bun 'n Dough Birmingham</h3>
+          <ul class="hp-visit-list">
+            <li><svg class="footer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><a href="https://maps.google.com/?q=40+Horse+Fair,+Birmingham+B1+1DA" target="_blank" rel="noopener">40 Horse Fair, Birmingham B1 1DA</a></li>
+            <li><svg class="footer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a href="tel:01214484142">0121 448 4142</a></li>
+            <li><svg class="footer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Every day, 12:00 – 08:00</span></li>
+          </ul>
+          <div class="hp-visit-actions">
+            <a href="https://maps.google.com/?q=40+Horse+Fair,+Birmingham+B1+1DA" target="_blank" rel="noopener" class="btn btn-outline">Get directions</a>
+            <a href="tel:01214484142" class="btn btn-outline">Call us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINAL CALL TO ACTION ============ -->
+    <section class="hp-cta">
+      <div class="container hp-cta-inner">
+        <div>
+          <h2>Hungry? Order online &amp; save 15%</h2>
+          <p>Fresh, hot and made to order — open every day until 08:00.</p>
+        </div>
+        <a href="menu.html" class="btn hp-cta-btn hp-btn-lg">Order Now</a>
       </div>
     </section>
   </main>

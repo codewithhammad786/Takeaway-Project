@@ -43,6 +43,7 @@ async function renderReorderPrompt() {
           variantLabel: item.variantLabel,
           price: item.price,
           selectedOptions: item.selectedOptions,
+          selectedGroups: item.selectedGroups,
           removedToppings: item.removedToppings,
           addedToppings: item.addedToppings,
         },

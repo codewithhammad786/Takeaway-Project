@@ -1,4 +1,5 @@
 const MenuItem = require('../models/MenuItem');
+const { groupAppliesToVariant } = require('./optionGroups');
 
 const ONLINE_DISCOUNT_RATE = 0.15;
 
@@ -51,10 +52,28 @@ async function buildOrderItems(items, branch) {
 
     if (dbItem.optionGroups && dbItem.optionGroups.length) {
       const requested = Array.isArray(cartItem.selectedOptions) ? cartItem.selectedOptions : [];
+      // Newer carts say which group each choice belongs to (needed when two groups offer the same
+      // choices, e.g. "Burger 1" / "Burger 2"). Older carts and re-orders only have the flat list, so
+      // fall back to filling the groups in order from it.
+      const requestedGroups = Array.isArray(cartItem.selectedGroups) && cartItem.selectedGroups.length ? cartItem.selectedGroups : null;
+      const pool = [...requested];
+      const applicableGroups = dbItem.optionGroups.filter((g) => groupAppliesToVariant(g, variant.label));
 
-      for (const group of dbItem.optionGroups) {
+      for (const group of applicableGroups) {
         const priceByLabel = new Map(group.choices.map((c) => [c.label, c.price || 0]));
-        const selectedForGroup = requested.filter((opt) => priceByLabel.has(opt));
+        let selectedForGroup;
+
+        if (requestedGroups) {
+          const entry = requestedGroups.find((g) => g && g.label === group.label);
+          const choices = entry && Array.isArray(entry.choices) ? entry.choices : [];
+          selectedForGroup = choices.filter((opt) => priceByLabel.has(opt));
+        } else {
+          selectedForGroup = [];
+          for (let i = 0; i < pool.length && selectedForGroup.length < group.max; ) {
+            if (priceByLabel.has(pool[i])) selectedForGroup.push(...pool.splice(i, 1));
+            else i += 1;
+          }
+        }
 
         if (selectedForGroup.length > group.max) {
           throw new OrderValidationError(`${dbItem.name}: choose at most ${group.max} for "${group.label}"`);
@@ -69,6 +88,15 @@ async function buildOrderItems(items, branch) {
         }
         if (selectedForGroup.length) {
           selectedGroups.push({ label: group.label, choices: selectedForGroup });
+        }
+      }
+
+      // Anything left over matched a group that was already full.
+      if (!requestedGroups) {
+        const extra = pool.find((opt) => applicableGroups.some((g) => g.choices.some((c) => c.label === opt)));
+        if (extra !== undefined) {
+          const group = [...applicableGroups].reverse().find((g) => g.choices.some((c) => c.label === extra));
+          throw new OrderValidationError(`${dbItem.name}: choose at most ${group.max} for "${group.label}"`);
         }
       }
       price = round2(price);

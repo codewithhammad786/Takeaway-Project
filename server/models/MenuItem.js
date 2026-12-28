@@ -26,6 +26,9 @@ const optionGroupSchema = new mongoose.Schema(
     // side+drink only apply to "Meal", its salad option only to "Single").
     mealOnly: { type: Boolean, default: false },
     singleOnly: { type: Boolean, default: false },
+    // When set, the group is only offered (and only validated) for these variant labels — e.g. the
+    // drink choices of a "2 x Zinger Burger" deal only apply to its "Meal for both" variant.
+    onlyForVariants: { type: [String], default: undefined },
   },
   { _id: false }
 );

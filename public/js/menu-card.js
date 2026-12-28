@@ -8,7 +8,12 @@ function renderMenuCard(item) {
     ? `<img class="menu-card-image" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" data-fallback="${escapeHtml(item.icon || '🍽️')}" />`
     : `<div class="menu-card-icon" style="background: ${foodIconGlowBackground(item.icon, 0.16)};">${foodIconSvg(item.icon, 40)}</div>`;
 
-  const dealBadgeHTML = item.badge ? `<span class="deal-badge">${escapeHtml(item.badge)}</span>` : '';
+  // Every Buy One Get One Free offer wears the same sticker (these items live in the "Today's Offers" category).
+  const dealBadgeHTML = item.badge
+    ? `<span class="deal-badge">${escapeHtml(item.badge)}</span>`
+    : item.category === "Today's Offers"
+      ? '<span class="deal-badge bogof-sticker">🎁 Buy 1 Get 1 Free</span>'
+      : '';
 
   return `
     <article class="menu-card" data-id="${escapeHtml(item._id)}" tabindex="0" role="button" aria-label="View ${escapeHtml(item.name)}">

@@ -26,7 +26,18 @@ const CATEGORY_EMOJI = {
 // app) rather than six identical boxes with different emoji.
 const MENU_BOXES = [
   { key: 'popular', label: 'Popular Items', emoji: '🔥', match: (item) => item.popular, accent: ['#ff8a3d', '#ff3d3d'] },
-  { key: 'todays-offers', label: "Today's Offers", emoji: '🎁', categories: ["Today's Offers"], sortByPrice: true, accent: ['#ff8ac2', '#d6337e'] },
+  // The category is still called "Today's Offers" in the database; only what customers see changes.
+  {
+    key: 'todays-offers',
+    label: 'Buy One Get One Free',
+    emoji: '🎁',
+    categories: ["Today's Offers"],
+    sortByPrice: true,
+    accent: ['#ff8ac2', '#d6337e'],
+    sticker: 'BUY 1<br>GET 1',
+    headingEmoji: ['🎉', '🎁'],
+    subtitle: 'Two for the price of one! Pick any deal below — you can upgrade both to a Meal, Large or a bigger size too.',
+  },
   { key: 'all', label: 'All Items', emoji: '⭐', accent: ['#f2d98a', '#b8860b'] },
   // Calzone is deliberately left out here — it's a Pizza-tile item browsable via All Items, not part
   // of this quick box.
@@ -108,19 +119,87 @@ function updateSortVisibility(show) {
   document.getElementById('menu-sort-wrap').hidden = !show;
 }
 
+// ---------- Photo tiles ----------
+// The quick-pick boxes and the "All Items" tiles show a real photo of one of the dishes inside them.
+// The photo is read from the live menu, so it is always one of your own current item photos (and
+// changes automatically when a photo is replaced in Admin > Menu Images). Names listed here are the
+// preferred cover dish; if one isn't on the menu any more, the first item with an uploaded photo is used.
+const COVER_PICKS = {
+  popular: ['Cheat Day Burger', 'Cheeseburger'],
+  'todays-offers': ['2 x Cheeseburger', '2 x Zinger Burger', '2 x Margherita'],
+  pizza: ['Loaded Pepperoni', 'Meat Feast', 'Margherita'],
+  'munch-boxes': ['Large Munch Box', 'Grill Munch Box'],
+  'tile:Pizza': ['Loaded Pepperoni', 'Meat Feast'],
+  'tile:Meal Deals': ['Solo Pizza Feast', 'Duo Delight'],
+  'tile:Parmesan': ['Inferno'],
+  'tile:Kebab': ['Donner Combo (Kebab)'],
+  'tile:Wrap': ['Peri Peri Chicken Wrap'],
+  'tile:Burgers': ['Cheeseburger', 'Cheat Day Burger'],
+  'tile:Grilled': ['Whole Peri Peri Chicken'],
+  'tile:Persian': ['Kebab Koobideh'],
+  'tile:Sides': ['Fries'],
+  'tile:Sweet Treats': ['Ultimate Brownie'],
+  'tile:Milkshakes': [],
+};
+// "All Items" is a 2 x 2 collage of four different dishes, to say "everything".
+const ALL_COLLAGE = ['Cheeseburger', 'Loaded Pepperoni', 'Whole Peri Peri Chicken', 'Kebab Koobideh'];
+
+function coverImage(items, picks) {
+  const withImage = items.filter((i) => i.image);
+  for (const name of picks || []) {
+    const hit = withImage.find((i) => i.name === name);
+    if (hit) return hit.image;
+  }
+  const uploaded = withImage.find((i) => /^\/uploads\//.test(i.image));
+  if (uploaded) return uploaded.image;
+  return withImage.length ? withImage[0].image : null;
+}
+
+function photoMarkup(src, fallbackEmoji) {
+  // The icon is always underneath: if the photo is missing or fails to load, the tile still looks intentional.
+  const fallback = `<span class="tile-photo-fallback">${foodIconSvg(fallbackEmoji, 34)}</span>`;
+  if (!src) return fallback;
+  return `${fallback}<img class="tile-photo" src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async">`;
+}
+
+function collageMarkup() {
+  const imgs = ALL_COLLAGE.map((n) => allMenuItems.find((i) => i.name === n && i.image)).filter(Boolean).map((i) => i.image);
+  const extra = allMenuItems.filter((i) => i.image && !imgs.includes(i.image)).map((i) => i.image);
+  const four = [...imgs, ...extra].slice(0, 4);
+  if (four.length < 4) return photoMarkup(four[0] || null, '⭐');
+  return `<span class="tile-collage">${four.map((src) => `<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async">`).join('')}</span>`;
+}
+
+// A photo that fails to load (e.g. a deleted upload) is dropped, leaving the dark tile with its icon.
+function hideBrokenPhotos(container) {
+  container.querySelectorAll('img').forEach((img) => {
+    img.addEventListener('error', () => img.remove());
+  });
+}
+
+function itemCountLabel(n) {
+  return `${n} ${n === 1 ? 'item' : 'items'}`;
+}
+
 function renderQuickBoxes() {
   const container = document.getElementById('menu-quickboxes');
   container.innerHTML = MENU_BOXES.map((box) => {
     const activeClass = box.key === activeBox ? 'active' : '';
-    const [accentA, accentB] = box.accent;
+    const items = itemsForBox(box);
+    const media = box.key === 'all' ? collageMarkup() : photoMarkup(coverImage(items, COVER_PICKS[box.key]), box.emoji);
     return `
-      <button type="button" class="menu-quickbox ${activeClass}" data-box="${box.key}" style="--box-a: ${accentA}; --box-b: ${accentB};">
-        <span class="menu-quickbox-emoji">${foodIconSvg(box.emoji, 28)}</span>
-        <span class="menu-quickbox-label">${box.label}</span>
+      <button type="button" class="menu-quickbox ${activeClass}" data-box="${box.key}" aria-pressed="${box.key === activeBox}">
+        <span class="menu-quickbox-media">${media}</span>
+        ${box.sticker ? `<span class="menu-quickbox-sticker" aria-hidden="true">${box.sticker}</span>` : ''}
+        <span class="menu-quickbox-text">
+          <span class="menu-quickbox-label">${box.label}</span>
+          <span class="menu-quickbox-count">${itemCountLabel(items.length)}</span>
+        </span>
       </button>
     `;
   }).join('');
 
+  hideBrokenPhotos(container);
   container.querySelectorAll('[data-box]').forEach((btn) => {
     btn.addEventListener('click', () => setActiveBox(btn.getAttribute('data-box')));
   });
@@ -131,6 +210,10 @@ function setActiveBox(key) {
   activeCategory = null;
   renderQuickBoxes();
   renderMenuGrid();
+}
+
+function tileItems(tile) {
+  return allMenuItems.filter((i) => tile.categories.includes(i.category));
 }
 
 function renderCategoryTileGrid(container) {
@@ -146,9 +229,12 @@ function renderCategoryTileGrid(container) {
       ${tiles
         .map(
           (tile) => `
-        <button type="button" class="menu-category-tile" data-category-tile="${escapeHtml(tile.label)}" style="--tile-a: ${tile.accent[0]}; --tile-b: ${tile.accent[1]};">
-          <span class="menu-category-tile-emoji">${foodIconSvg(tile.emoji, 24)}</span>
-          <span class="menu-category-tile-label">${escapeHtml(tile.label)}</span>
+        <button type="button" class="menu-category-tile" data-category-tile="${escapeHtml(tile.label)}">
+          <span class="menu-category-tile-media">${photoMarkup(coverImage(tileItems(tile), COVER_PICKS['tile:' + tile.label]), tile.emoji)}</span>
+          <span class="menu-category-tile-text">
+            <span class="menu-category-tile-label">${escapeHtml(tile.label)}</span>
+            <span class="menu-category-tile-count">${itemCountLabel(tileItems(tile).length)}</span>
+          </span>
         </button>
       `
         )
@@ -156,6 +242,7 @@ function renderCategoryTileGrid(container) {
     </div>
   `;
 
+  hideBrokenPhotos(container);
   container.querySelectorAll('[data-category-tile]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeCategory = btn.getAttribute('data-category-tile');
@@ -239,9 +326,16 @@ function renderMenuGrid() {
 
   container.innerHTML = `
     <section class="menu-category-section">
-      <h2 class="menu-category-heading">
-        <span class="menu-category-heading-emoji">${foodIconSvg(box.emoji, 22)}</span>${escapeHtml(box.label)}
-      </h2>
+      ${
+        box.headingEmoji
+          ? `<h2 class="menu-category-heading menu-category-heading-fun">
+              <span class="heading-sticker" aria-hidden="true">${box.headingEmoji[0]}</span>${escapeHtml(box.label)}<span class="heading-sticker" aria-hidden="true">${box.headingEmoji[1]}</span>
+            </h2>`
+          : `<h2 class="menu-category-heading">
+              <span class="menu-category-heading-emoji">${foodIconSvg(box.emoji, 22)}</span>${escapeHtml(box.label)}
+            </h2>`
+      }
+      ${box.subtitle ? `<p class="menu-category-subtitle">${escapeHtml(box.subtitle)}</p>` : ''}
       <div class="menu-grid">${items.map(renderMenuCard).join('')}</div>
     </section>
   `;

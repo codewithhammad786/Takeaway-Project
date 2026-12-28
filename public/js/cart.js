@@ -2,7 +2,8 @@ const CART_KEY = 'bunndough_cart';
 
 function makeLineId(item) {
   const options = [...(item.selectedOptions || [])].sort().join(',');
-  return `${item.menuItemId}::${item.variantLabel}::${options}`;
+  const groups = (item.selectedGroups || []).map((g) => `${g.label}=${g.choices.join('+')}`).join('|');
+  return `${item.menuItemId}::${item.variantLabel}::${options}::${groups}`;
 }
 
 function describeCartLine(item) {

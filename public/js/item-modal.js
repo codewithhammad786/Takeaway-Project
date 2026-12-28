@@ -172,6 +172,7 @@ function openItemModal(item, onAdded) {
       let selectedOptions;
       let removedToppings;
       let addedToppings;
+      let selectedGroups;
 
       if (item.customization) {
         selectedOptions = [
@@ -182,6 +183,7 @@ function openItemModal(item, onAdded) {
         addedToppings = Array.from(added);
       } else {
         selectedOptions = readSelectedOptions(content).map((opt) => opt.value);
+        selectedGroups = readSelectedGroups(content);
       }
 
       addToCart({
@@ -192,6 +194,7 @@ function openItemModal(item, onAdded) {
         variantLabel: finalVariant.label,
         price: finalTotal,
         selectedOptions,
+        ...(selectedGroups ? { selectedGroups } : {}),
         ...(removedToppings ? { removedToppings } : {}),
         ...(addedToppings ? { addedToppings } : {}),
       });

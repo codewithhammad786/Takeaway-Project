@@ -1402,27 +1402,10 @@ body.home-page .location-badge-secondary {
 }
 
 .menu-quickboxes {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 16px;
-  margin-bottom: 24px;
-  padding: 16px 20px 18px;
-  border-radius: 16px;
-  background: rgba(8, 8, 10, 0.7);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.menu-quickboxes::after {
-  content: '';
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: 0;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #ff5f5f, #ffc72c, #3ddc84, #5fb8ff, #c98bff);
-  box-shadow: 0 0 14px rgba(255, 199, 44, 0.55);
+  margin-bottom: 28px;
 }
 
 .menu-toolbar {
@@ -1538,93 +1521,143 @@ body.home-page .location-badge-secondary {
   }
 }
 
+/* ---------- Menu quick-pick photo cards ---------- */
 .menu-quickbox {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  background: linear-gradient(180deg, var(--color-card) 0%, #101010 100%);
-  border: 1.5px solid var(--color-border);
+  display: block;
+  aspect-ratio: 1 / 1.08;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
-  padding: 22px 12px 18px;
+  background: #121212;
+  color: #fff;
   font-family: inherit;
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: var(--color-text);
-  text-align: center;
+  text-align: left;
   cursor: pointer;
-  box-shadow: var(--shadow);
   overflow: hidden;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  isolation: isolate;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-/* A soft wash of the box's own accent colour behind everything, invisible until hover/active. */
-.menu-quickbox::before {
+.menu-quickbox-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+}
+
+.tile-photo,
+.tile-collage,
+.tile-collage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile-photo,
+.tile-collage {
+  transition: transform 0.45s ease, filter 0.25s ease;
+  filter: brightness(0.78) saturate(1.05);
+}
+
+.tile-collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  background: #121212;
+}
+
+.tile-photo-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  opacity: 0.55;
+  background: radial-gradient(circle at 50% 40%, #2a2a2a, #121212);
+}
+
+/* Dark fade at the bottom so the white label is always readable on any photo. */
+.menu-quickbox::after,
+.menu-category-tile::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, var(--box-a), var(--box-b));
-  opacity: 0;
-  transition: opacity 0.18s ease;
-  z-index: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.82) 100%);
+  pointer-events: none;
+}
+
+.menu-quickbox-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 14px 13px;
+}
+
+.menu-quickbox-label {
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.menu-quickbox-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .menu-quickbox:hover {
   transform: translateY(-4px);
-  border-color: var(--box-a);
-  box-shadow: 0 12px 26px -6px var(--box-a);
+  border-color: rgba(255, 199, 44, 0.55);
+  box-shadow: 0 16px 30px -10px rgba(0, 0, 0, 0.85);
 }
 
-.menu-quickbox:hover::before {
-  opacity: 0.1;
+.menu-quickbox:hover .tile-photo,
+.menu-quickbox:hover .tile-collage,
+.menu-category-tile:hover .tile-photo {
+  transform: scale(1.06);
+  filter: brightness(0.9) saturate(1.08);
 }
 
+.menu-quickbox:focus-visible,
+.menu-category-tile:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Selected card: gold frame, brighter photo and a gold bar under the name. */
 .menu-quickbox.active {
-  border-color: var(--box-a);
-  color: #fff;
-  box-shadow: 0 10px 24px -6px var(--box-a);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary), 0 16px 32px -12px rgba(255, 199, 44, 0.45);
 }
 
-.menu-quickbox.active::before {
-  opacity: 0.22;
+.menu-quickbox.active .tile-photo,
+.menu-quickbox.active .tile-collage {
+  filter: brightness(0.95) saturate(1.1);
 }
 
-.menu-quickbox-emoji,
-.menu-quickbox-label {
-  position: relative;
-  z-index: 1;
-}
-
-.menu-quickbox-emoji {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  color: #fff;
-  background: linear-gradient(160deg, var(--box-a), var(--box-b));
-  box-shadow: 0 6px 16px -4px var(--box-a), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: transform 0.18s ease;
-}
-
-.menu-quickbox-emoji::before {
+.menu-quickbox.active .menu-quickbox-text::before {
   content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 45%);
-  pointer-events: none;
-}
-
-.menu-quickbox-emoji .food-icon {
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
-}
-
-.menu-quickbox:hover .menu-quickbox-emoji {
-  transform: scale(1.08) rotate(-4deg);
+  display: block;
+  width: 34px;
+  height: 3px;
+  margin-bottom: 7px;
+  border-radius: 999px;
+  background: var(--color-primary);
 }
 
 .menu-category-section {
@@ -1652,7 +1685,7 @@ body.home-page .location-badge-secondary {
   color: var(--color-primary);
 }
 
-/* ---------- "All Items" category tile grid ---------- */
+/* ---------- "All Items" category photo tiles ---------- */
 .menu-category-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1661,71 +1694,64 @@ body.home-page .location-badge-secondary {
 
 .menu-category-tile {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: linear-gradient(180deg, var(--color-card) 0%, #101010 100%);
-  border: 1.5px solid var(--color-border);
+  display: block;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
-  padding: 16px 18px;
+  background: #121212;
+  color: #fff;
   font-family: inherit;
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--color-text);
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  box-shadow: var(--shadow);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  isolation: isolate;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.menu-category-tile::before {
-  content: '';
+.menu-category-tile-media {
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg, var(--tile-a), var(--tile-b));
-  opacity: 0;
-  transition: opacity 0.18s ease;
   z-index: 0;
+  display: block;
+}
+
+/* The Meal Deals photos are designed posters with a headline at the top: crop towards the food. */
+.menu-category-tile[data-category-tile="Meal Deals"] .tile-photo {
+  object-position: 50% 88%;
+}
+
+.menu-category-tile-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 12px 16px 12px;
+}
+
+.menu-category-tile-label {
+  font-size: 1.08rem;
+  font-weight: 800;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.menu-category-tile-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .menu-category-tile:hover {
   transform: translateY(-3px);
-  border-color: var(--tile-a);
-  box-shadow: 0 10px 24px -6px var(--tile-a);
-}
-
-.menu-category-tile:hover::before {
-  opacity: 0.12;
-}
-
-.menu-category-tile-emoji,
-.menu-category-tile-label {
-  position: relative;
-  z-index: 1;
-}
-
-.menu-category-tile-emoji {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  color: #fff;
-  background: linear-gradient(160deg, var(--tile-a), var(--tile-b));
-  box-shadow: 0 4px 12px -3px var(--tile-a), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-.menu-category-tile-emoji::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%);
-  pointer-events: none;
+  border-color: rgba(255, 199, 44, 0.55);
+  box-shadow: 0 16px 30px -10px rgba(0, 0, 0, 0.85);
 }
 
 .menu-back-link {
@@ -1925,6 +1951,73 @@ body.home-page .location-badge-secondary {
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 0;
+}
+
+/* Buy One Get One Free stickers */
+.bogof-sticker {
+  background: linear-gradient(120deg, #ff3d7f, #ff8a3d);
+  border: 2px solid #fff;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transform: rotate(-4deg);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.menu-quickbox-sticker {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff6b8a, #e6203f);
+  border: 2px dashed #fff;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: 0.02em;
+  transform: rotate(12deg);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s ease;
+}
+
+.menu-quickbox:hover .menu-quickbox-sticker {
+  transform: rotate(-6deg) scale(1.1);
+}
+
+.menu-category-heading-fun {
+  font-size: 1.6rem;
+  color: var(--color-primary);
+  letter-spacing: 0.01em;
+}
+
+.heading-sticker {
+  display: inline-block;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.heading-sticker:first-child {
+  margin-right: 10px;
+  transform: rotate(-12deg);
+}
+
+.heading-sticker:last-child {
+  margin-left: 10px;
+  transform: rotate(12deg);
+}
+
+.menu-category-subtitle {
+  margin: -8px 0 18px;
+  color: var(--color-muted);
+  font-size: 0.95rem;
 }
 
 .badge-popular {
@@ -3908,7 +4001,17 @@ textarea:focus {
   }
 
   .menu-quickboxes {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .menu-quickbox {
+    grid-column: span 2;
+    aspect-ratio: 1 / 0.92;
+  }
+
+  .menu-quickbox:nth-child(n + 4) {
+    grid-column: span 3;
+    aspect-ratio: 16 / 9;
   }
 
   .menu-category-tiles {
@@ -3999,6 +4102,31 @@ textarea:focus {
 
   .menu-quickboxes {
     grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .menu-quickbox,
+  .menu-quickbox:nth-child(n + 4) {
+    grid-column: span 1;
+    aspect-ratio: 1 / 1.05;
+  }
+
+  /* An odd number of cards: the last one spans the full width instead of leaving a hole. */
+  .menu-quickbox:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    aspect-ratio: 2.3 / 1;
+  }
+
+  .menu-quickbox-label {
+    font-size: 0.95rem;
+  }
+
+  .menu-category-tile {
+    aspect-ratio: 4 / 3;
+  }
+
+  .menu-category-tile-label {
+    font-size: 0.98rem;
   }
 
   .menu-toolbar {

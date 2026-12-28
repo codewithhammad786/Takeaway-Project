@@ -208,3 +208,32 @@ The shop is currently trading from Birmingham only, so customers are never asked
 2. Restore the Stoke location card, footer note and structured-data entry on the public pages (they are in the git history before the "Birmingham only for now" commit).
 
 Old Stoke orders stay visible in the admin panel, and the Stoke opening hours (`CLOSING_HOUR` in `server/utils/businessHours.js`) are kept ready.
+
+## Search engine optimisation (SEO)
+
+- Every public page has a title, description and canonical link (`https://www.bunndough.com/...`). Pages that should not appear in Google (cart, checkout, login, register, branch picker, order confirmation, admin) are marked `noindex`.
+- `public/robots.txt` and `public/sitemap.xml` are served from the site root. If you add a new public page, add it to `sitemap.xml`.
+- Favicons: `favicon.ico`, `favicon.svg`, `icon-*.png`, `apple-touch-icon.png` (generated from the header logo). Share image for social links: `og-image.jpg` (1200x630).
+- Restaurant structured data (JSON-LD) is in the `<head>` of the home, menu and contact pages. Keep the address, phone number and opening hours there in sync with the footer.
+
+## Munch Box choices
+
+The Munch Boxes (Combo and Grill categories) have choice groups (pizza, burger, salad, sauces, donner, drink) defined in `server/seed/seedData.js`. Because `npm run seed` wipes the whole menu (including uploaded photos), the server instead runs `server/utils/menuOptionsSync.js` on every start-up: it updates only the `optionGroups` of those boxes on the live database, matched by name and category, and never creates, deletes or re-prices anything. To change a box's choices, edit `seedData.js` and redeploy.
+
+## Menu photo tiles
+
+The quick-pick cards at the top of the Menu page (Popular, Todays Offers, All Items, Pizza, Munch Box Deals) and the All Items category tiles show a real photo of one of the dishes in that group, plus an item count. The photos are read from the live menu, so replacing a dish photo in Admin > Menu Images updates the tile automatically. To change which dish is used as a tiles cover, edit COVER_PICKS at the top of public/js/menu.js.
+
+## Today's Offers (Buy One Get One Free)
+
+The offers are defined in server/seed/seedData.js. Because npm run seed wipes the whole menu (including uploaded photos), the live database is updated instead by server/utils/offersSync.js, which runs once on the first start after a deploy: it updates the existing offers, adds the new ones (using the photo of the matching normal menu item) and then records that it has run in a migrations collection, so prices you later edit in the admin panel are never overwritten. To roll out another change like it, change MIGRATION_KEY in that file.
+
+Offers can be upgraded for both items at once: kebabs to Large and burgers to a Meal (+£6), calzones to Large (+£8) and pizzas to a bigger size. These upgrade choices use the optional onlyForVariants setting on an option group, which shows the group (for example the two drink choices) only for that variant. The cart sends each choice together with the name of its group (selectedGroups) so groups that offer the same choices, such as Burger 1 and Burger 2, are told apart.
+
+Wrap offers were added as a second batch in server/utils/offersSync.js (BATCHES), so they are added once without re-touching offers that were already updated.
+
+On the Menu page the Today's Offers category is shown to customers as "Buy One Get One Free" (label, heading, emoji and stickers are set in MENU_BOXES in public/js/menu.js and renderMenuCard in public/js/menu-card.js). The category name in the database is unchanged.
+
+## Home page
+
+The home page (public/index.html) has its own stylesheet, public/css/home.css (every class starts with hp-), and its own script, public/js/home.js. One request to /api/menu feeds the hero photos, the Buy One Get One Free carousel, the category tiles, Popular Picks and Deals you'll love; the photos are always the dishes' current photos. The hero still honours photos uploaded in Admin > Website Photos. The customer-reviews section only appears once approved reviews exist.

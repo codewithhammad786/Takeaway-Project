@@ -6,6 +6,8 @@ const bcrypt = require('bcryptjs');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/db');
+const { syncMunchBoxOptions } = require('./utils/menuOptionsSync');
+const { syncTodaysOffers } = require('./utils/offersSync');
 const Admin = require('./models/Admin');
 const User = require('./models/User');
 const menuRoutes = require('./routes/menu');
@@ -109,9 +111,24 @@ async function syncUserIndexes() {
   }
 }
 
+// Applies the Munch Box choices from seedData.js to the live menu (options only, see utils/menuOptionsSync.js).
+async function syncMenuOptions() {
+  try {
+    await syncMunchBoxOptions();
+  } catch (err) {
+    console.warn('⚠️  Could not sync Munch Box options:', err.message);
+  }
+  try {
+    await syncTodaysOffers();
+  } catch (err) {
+    console.warn("⚠️  Could not update Today's Offers:", err.message);
+  }
+}
+
 connectDB()
   .then(seedAdminPasswordIfMissing)
   .then(syncUserIndexes)
+  .then(syncMenuOptions)
   .then(() => {
     app.listen(PORT, () => console.log(`Bun 'n Dough server listening on port ${PORT} (http://localhost:${PORT} only works when running on your own computer — on a host like Railway, use the public URL it gives you instead)`));
   })

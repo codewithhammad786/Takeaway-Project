@@ -281,6 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
         variantLabel: item.variantLabel,
         quantity: item.quantity,
         selectedOptions: item.selectedOptions || [],
+        selectedGroups: item.selectedGroups || [],
         removedToppings: item.removedToppings || [],
         addedToppings: item.addedToppings || [],
       })),

@@ -216,6 +216,68 @@ const SPICY_STRIPS_OR_WINGS = {
   required: true,
 };
 
+// ---------- Munch Box choices ----------
+// The signature pizzas that can go in a Munch Box (the pizza's size comes from the box itself).
+const MUNCH_PIZZA_NAMES = [
+  'Margherita',
+  'Loaded Pepperoni',
+  'Meat Feast',
+  'Hawaiian',
+  'Tandoori Twist',
+  'Chicken Coma',
+  'Chicken Crunch',
+  'Fiery Chicken Fusion',
+  'Heat & Meat',
+  'Mexican Heatwave',
+  'Pollo',
+  'Veggie Inferno',
+  'Veggie Primo',
+];
+const MUNCH_BURGER_NAMES = ['Cheeseburger', 'Zinger Burger', 'Donner Burger', 'Mixed Donner Burger', 'Grilled Peri Peri Chicken', 'Veggie Burger'];
+
+function munchPizzaChoice(label) {
+  return { label, choices: freeChoices(MUNCH_PIZZA_NAMES), max: 1, required: true };
+}
+function munchBurgerChoice(label) {
+  return { label, choices: freeChoices(MUNCH_BURGER_NAMES), max: 1, required: true };
+}
+// Boxes with a burger in them get the same salad + sauce pickers as the Burgers section.
+const MUNCH_BURGER_EXTRAS = [SALAD_OPTIONS, SAUCE_OPTIONS];
+const FAMILY_SALAD_OPTIONS = { ...SALAD_OPTIONS, label: 'Choose your salad (for both burgers)' };
+const FAMILY_SAUCE_OPTIONS = { ...SAUCE_OPTIONS, label: 'Choose your sauces (for both burgers)' };
+
+// ---------- Today's Offers: upgrade choices ----------
+// Each Buy-One-Get-One-Free deal can be upgraded for both items at once: kebabs to Large and
+// burgers to a Meal (+£6 for both, i.e. the usual +£3 each), pizzas to a bigger size (set prices for
+// two) and calzones to Large (+£8 for both). The upgraded variants add their own drink choices.
+const OFFER_DRINK = (label, onlyFor) => ({ label, choices: STANDARD_DRINKS, max: 1, required: true, onlyForVariants: [onlyFor] });
+const MILKSHAKE_FLAVOURS = ['Oreo', 'Kinder Bueno', 'Ferrero Rocher', 'Biscoff'];
+const milkshakeChoice = (label) => ({ label, choices: freeChoices(MILKSHAKE_FLAVOURS), max: 1, required: true });
+const BURGER_OFFER_VARIANTS = [
+  { label: 'Burgers only', price: 8.99 },
+  { label: 'Meal for both', price: 14.99 },
+];
+const KEBAB_OFFER_VARIANTS = [
+  { label: 'Regular', price: 8.99 },
+  { label: 'Large for both', price: 14.99 },
+];
+// Prices for TWO pizzas of the same kind: the deal price is for two 8" pizzas; the bigger sizes are the
+// set prices for two 12", two 16" and two 20" pizzas.
+const PIZZA_OFFER_VARIANTS = [
+  { label: '8" Regular', price: 10.49 },
+  { label: '12" Large', price: 16.99 },
+  { label: '16" X-Large', price: 20.99 },
+  { label: '20" Ultimate', price: 28.99 },
+];
+// Wrap deals: £8.99 for two; a meal for both adds the usual meal gap (+£3 each, or +£2.50 each for the
+// Peri Peri and Vegie wraps) for fries and a drink each.
+const WRAP_OFFER_VARIANTS = (mealExtra) => [
+  { label: 'Wraps only', price: 8.99 },
+  { label: 'Meal for both', price: Math.round((8.99 + mealExtra) * 100) / 100 },
+];
+const WRAP_OFFER_GROUPS = [OFFER_DRINK('Drink for wrap 1', 'Meal for both'), OFFER_DRINK('Drink for wrap 2', 'Meal for both')];
+const BOGOF = 'Buy one, get one free — this price covers both.';
+
 function singlePrice(price) {
   return [{ label: 'Regular', price }];
 }
@@ -286,6 +348,12 @@ const ITEM_IMAGE_OVERRIDE = {
   // Kebabs — loaded doner meat.
   'Chicken Donner (Kebab)': pexels(29306498),
   'Lamb Donner (Kebab)': pexels(29306499),
+
+  // Today's Offers pizzas — same photo as the regular pizza.
+  '2 x Meat Feast': pexels(2619970),
+  '2 x Loaded Pepperoni': pexels(708587),
+  '2 x Tandoori Twist': pexels(315755),
+  '2 x Margherita': pexels(14590497),
 };
 
 const rawItems = [
@@ -373,7 +441,7 @@ const rawItems = [
     category: 'Grill Munch Boxes',
     icon: '📦',
     variants: singlePrice(10.99),
-    optionGroups: [DONNER_CHOICE],
+    optionGroups: [DONNER_CHOICE, ...MUNCH_BURGER_EXTRAS, DRINK_CHOICE_1],
   },
   {
     name: 'Grill Munch Box',
@@ -381,7 +449,7 @@ const rawItems = [
     category: 'Grill Munch Boxes',
     icon: '📦',
     variants: singlePrice(10.99),
-    optionGroups: [GRILL_STRIPS_OR_WINGS],
+    optionGroups: [GRILL_STRIPS_OR_WINGS, ...MUNCH_BURGER_EXTRAS, DRINK_CHOICE_1],
     popular: true,
   },
   {
@@ -390,7 +458,7 @@ const rawItems = [
     category: 'Grill Munch Boxes',
     icon: '📦',
     variants: singlePrice(10.99),
-    optionGroups: [SPICY_STRIPS_OR_WINGS],
+    optionGroups: [SPICY_STRIPS_OR_WINGS, ...MUNCH_BURGER_EXTRAS, DRINK_CHOICE_1],
   },
   {
     name: 'BBQ Munch Box',
@@ -398,7 +466,7 @@ const rawItems = [
     category: 'Grill Munch Boxes',
     icon: '📦',
     variants: singlePrice(10.99),
-    optionGroups: [DONNER_CHOICE],
+    optionGroups: [DONNER_CHOICE, ...MUNCH_BURGER_EXTRAS, DRINK_CHOICE_1],
   },
   {
     name: 'Cheat Day Munch Box',
@@ -406,7 +474,7 @@ const rawItems = [
     category: 'Grill Munch Boxes',
     icon: '📦',
     variants: singlePrice(12.99),
-    optionGroups: [DONNER_CHOICE],
+    optionGroups: [DONNER_CHOICE, ...MUNCH_BURGER_EXTRAS, DRINK_CHOICE_1],
   },
   {
     name: 'Loaded Parmesan Box',
@@ -422,7 +490,7 @@ const rawItems = [
     category: 'Grill Munch Boxes',
     icon: '📦',
     variants: singlePrice(12.99),
-    optionGroups: [DONNER_CHOICE],
+    optionGroups: [DONNER_CHOICE, ...MUNCH_BURGER_EXTRAS, DRINK_CHOICE_1],
   },
   {
     name: 'Pizza Munch Box',
@@ -430,6 +498,7 @@ const rawItems = [
     category: 'Grill Munch Boxes',
     icon: '📦',
     variants: singlePrice(12.99),
+    optionGroups: [munchPizzaChoice('Choose your regular 8" pizza'), munchBurgerChoice('Choose your burger'), ...MUNCH_BURGER_EXTRAS],
   },
 
   // ---------- Pizza (fixed toppings, sizes 8"-20"; remove defaults free, add extras for £1 each) ----------
@@ -481,10 +550,10 @@ const rawItems = [
   },
 
   // ---------- Combo Munch Boxes (pizza-based combos) ----------
-  { name: 'Regular Munch Box', description: 'Any regular pizza served alongside a burger, 2 crispy chicken strips, golden fries and a drink.', category: 'Combo Munch Boxes', icon: '📦', variants: singlePrice(12.99) },
-  { name: 'Large Munch Box', description: 'Any large pizza served alongside a burger, 2 crispy chicken strips, golden fries and a drink — perfect for sharing.', category: 'Combo Munch Boxes', icon: '📦', variants: singlePrice(16.99), popular: true },
-  { name: 'Supreme Munch Box', description: 'An extra large pizza paired with a burger, 2 crispy chicken strips, golden fries and a drink.', category: 'Combo Munch Boxes', icon: '📦', variants: singlePrice(18.99) },
-  { name: 'Family Size Munch Box', description: 'Our biggest box — a 16" extra large pizza, 2 burgers, 4 crispy chicken strips, golden fries and a 1.5L bottle of drink, built to feed the whole family.', category: 'Combo Munch Boxes', icon: '📦', variants: singlePrice(24.99) },
+  { name: 'Regular Munch Box', description: 'Any regular pizza served alongside a burger, 2 crispy chicken strips, golden fries and a drink.', category: 'Combo Munch Boxes', icon: '📦', variants: singlePrice(12.99), optionGroups: [munchPizzaChoice('Choose your regular pizza'), munchBurgerChoice('Choose your burger'), ...MUNCH_BURGER_EXTRAS, DRINK_CHOICE_1] },
+  { name: 'Large Munch Box', description: 'Any large pizza served alongside a burger, 2 crispy chicken strips, golden fries and a drink — perfect for sharing.', category: 'Combo Munch Boxes', icon: '📦', variants: singlePrice(16.99), popular: true, optionGroups: [munchPizzaChoice('Choose your large pizza'), munchBurgerChoice('Choose your burger'), ...MUNCH_BURGER_EXTRAS, DRINK_CHOICE_1] },
+  { name: 'Supreme Munch Box', description: 'An extra large pizza paired with a burger, 2 crispy chicken strips, golden fries and a drink.', category: 'Combo Munch Boxes', icon: '📦', variants: singlePrice(18.99), optionGroups: [munchPizzaChoice('Choose your extra large pizza'), munchBurgerChoice('Choose your burger'), ...MUNCH_BURGER_EXTRAS, DRINK_CHOICE_1] },
+  { name: 'Family Size Munch Box', description: 'Our biggest box — a 16" extra large pizza, 2 burgers, 4 crispy chicken strips, golden fries and a 1.5L bottle of drink, built to feed the whole family.', category: 'Combo Munch Boxes', icon: '📦', variants: singlePrice(24.99), optionGroups: [munchPizzaChoice('Choose your 16" pizza'), munchBurgerChoice('Choose your 1st burger'), munchBurgerChoice('Choose your 2nd burger'), FAMILY_SALAD_OPTIONS, FAMILY_SAUCE_OPTIONS, BOTTLE_DRINK_CHOICE] },
 
   // ---------- Burgers (single/meal; meals served with fries and a drink; salad + sauce on every burger) ----------
   { name: 'Cheeseburger', description: 'A juicy beef patty topped with a melted cheese slice, fresh lettuce and tomato. Meals are served with fries and a drink.', category: 'Burgers', icon: '🍔', variants: singleMeal(4.99, 7.99), popular: true, optionGroups: [SALAD_OPTIONS, SAUCE_OPTIONS, EXTRA_PATTY_OPTION] },
@@ -546,14 +615,24 @@ const rawItems = [
   // Each deal carries whichever customization its regular menu equivalent has (salad/sauce for
   // burgers and donners, topping swaps for the pizza) — nothing invented that the real item
   // doesn't already offer. Garlic Bread has no options on the regular menu either, so none here.
-  { name: '2 x Zinger Burger', description: 'A crispy chicken zinger patty in a soft bun with fresh salad. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(8.99), optionGroups: BURGER_OPTION_GROUPS },
-  { name: '2 x Cheeseburger', description: 'A juicy beef patty topped with a melted cheese slice, fresh lettuce and tomato. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(8.99), optionGroups: [SALAD_OPTIONS, SAUCE_OPTIONS, EXTRA_PATTY_OPTION] },
+  { name: '2 x Zinger Burger', description: `A crispy chicken zinger patty in a soft bun with fresh salad. ${BOGOF} Make it a meal (fries and a drink each) for both burgers for just £6 more.`, category: "Today's Offers", icon: '🎁', variants: BURGER_OFFER_VARIANTS, optionGroups: [...BURGER_OPTION_GROUPS, OFFER_DRINK('Drink for burger 1', 'Meal for both'), OFFER_DRINK('Drink for burger 2', 'Meal for both')] },
+  { name: '2 x Cheeseburger', description: `A juicy beef patty topped with a melted cheese slice, fresh lettuce and tomato. ${BOGOF} Make it a meal (fries and a drink each) for both burgers for just £6 more.`, category: "Today's Offers", icon: '🎁', variants: BURGER_OFFER_VARIANTS, optionGroups: [SALAD_OPTIONS, SAUCE_OPTIONS, EXTRA_PATTY_OPTION, OFFER_DRINK('Drink for burger 1', 'Meal for both'), OFFER_DRINK('Drink for burger 2', 'Meal for both')] },
   { name: '2 x Tandoori Loaded Fries', description: 'Golden fries loaded with tandoori-spiced chicken and a drizzle of sauce. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(8.99), optionGroups: [SAUCE_OPTIONS] },
   { name: '2 x Crispy Chicken Loaded Fries', description: 'Golden fries loaded with crispy chicken pieces and a drizzle of sauce. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(8.99), optionGroups: [SAUCE_OPTIONS] },
   { name: '2 x BBQ Loaded Fries', description: 'Golden fries loaded with BBQ chicken and a drizzle of barbecue sauce. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(8.99), optionGroups: [SAUCE_OPTIONS] },
-  { name: '2 x Lamb Donner', description: 'Sliced lamb donner meat served with fries. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(8.99), optionGroups: [SALAD_OPTIONS, SAUCE_OPTIONS] },
-  { name: '2 x Chicken Donner', description: 'Sliced chicken donner meat served with fries. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(8.99), optionGroups: [SALAD_OPTIONS, SAUCE_OPTIONS] },
-  { name: '2 x Margherita', description: 'Tomato sauce, mozzarella cheese and herbs. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(9.99), customization: pizzaCustomization([]) },
+  { name: '2 x Lamb Donner', description: `Sliced lamb donner meat served with fries. ${BOGOF} Go Large for both (with fries and a drink each) for just £6 more.`, category: "Today's Offers", icon: '🎁', variants: KEBAB_OFFER_VARIANTS, optionGroups: [SALAD_OPTIONS, SAUCE_OPTIONS, OFFER_DRINK('Drink for kebab 1', 'Large for both'), OFFER_DRINK('Drink for kebab 2', 'Large for both')] },
+  { name: '2 x Chicken Donner', description: `Sliced chicken donner meat served with fries. ${BOGOF} Go Large for both (with fries and a drink each) for just £6 more.`, category: "Today's Offers", icon: '🎁', variants: KEBAB_OFFER_VARIANTS, optionGroups: [SALAD_OPTIONS, SAUCE_OPTIONS, OFFER_DRINK('Drink for kebab 1', 'Large for both'), OFFER_DRINK('Drink for kebab 2', 'Large for both')] },
+  { name: '2 x Margherita', description: `Tomato sauce, mozzarella cheese and herbs as two 8" pizzas. ${BOGOF} Choose a bigger size for both (12", 16" or 20") if you like.`, category: "Today's Offers", icon: '🎁', variants: PIZZA_OFFER_VARIANTS, customization: pizzaCustomization([]) },
+  { name: '2 x Meat Feast', description: `Lamb donner, turkey ham, pepperoni and minced meat as two 8" pizzas. ${BOGOF} Choose a bigger size for both (12", 16" or 20") if you like.`, category: "Today's Offers", icon: '🎁', variants: PIZZA_OFFER_VARIANTS, customization: pizzaCustomization(['Lamb Donner', 'Turkey Ham', 'Pepperoni', 'Minced Meat']) },
+  { name: '2 x Loaded Pepperoni', description: `Loaded with pepperoni as two 8" pizzas. ${BOGOF} Choose a bigger size for both (12", 16" or 20") if you like.`, category: "Today's Offers", icon: '🎁', variants: PIZZA_OFFER_VARIANTS, customization: pizzaCustomization(['Pepperoni']) },
+  { name: '2 x Tandoori Twist', description: `Tandoori chicken, mixed peppers, red onion and sweetcorn as two 8" pizzas. ${BOGOF} Choose a bigger size for both (12", 16" or 20") if you like.`, category: "Today's Offers", icon: '🎁', variants: PIZZA_OFFER_VARIANTS, customization: pizzaCustomization(['Tandoori Chicken', 'Mixed Peppers', 'Red Onions', 'Sweetcorn']) },
+  { name: '2 x Calzone', description: `Two folded pizzas, each with any 3 toppings of your choice. ${BOGOF} Go Large for both for just £8 more.`, category: "Today's Offers", icon: '🎁', variants: [{ label: 'Small', price: 7.99 }, { label: 'Large', price: 15.99 }], optionGroups: [{ label: 'Choose 3 toppings for calzone 1', choices: freeChoices(PIZZA_TOPPINGS), max: 3, required: false }, { label: 'Choose 3 toppings for calzone 2', choices: freeChoices(PIZZA_TOPPINGS), max: 3, required: false }] },
+  { name: '2 x Milkshakes', description: `Thick and creamy milkshakes — pick any two flavours. ${BOGOF}`, category: "Today's Offers", icon: '🎁', variants: [{ label: 'Regular', price: 8.99 }], optionGroups: [milkshakeChoice('Flavour for milkshake 1'), milkshakeChoice('Flavour for milkshake 2')] },
+  { name: '2 x Chicken Donner Wrap', description: `Sliced chicken donner in a warm wrap. ${BOGOF} Make it a meal (fries and a drink each) for both wraps for just £6 more.`, category: "Today's Offers", icon: '🎁', variants: WRAP_OFFER_VARIANTS(6), optionGroups: WRAP_OFFER_GROUPS },
+  { name: '2 x Lamb Donner Wrap', description: `Sliced lamb donner in a warm wrap. ${BOGOF} Make it a meal (fries and a drink each) for both wraps for just £6 more.`, category: "Today's Offers", icon: '🎁', variants: WRAP_OFFER_VARIANTS(6), optionGroups: WRAP_OFFER_GROUPS },
+  { name: '2 x Donner Combo Wrap', description: `A mix of chicken and lamb donner in a warm wrap. ${BOGOF} Make it a meal (fries and a drink each) for both wraps for just £6 more.`, category: "Today's Offers", icon: '🎁', variants: WRAP_OFFER_VARIANTS(6), optionGroups: WRAP_OFFER_GROUPS },
+  { name: '2 x Peri Peri Chicken Wrap', description: `Peri peri chicken in a warm wrap. ${BOGOF} Make it a meal (fries and a drink each) for both wraps for just £5 more.`, category: "Today's Offers", icon: '🎁', variants: WRAP_OFFER_VARIANTS(5), optionGroups: WRAP_OFFER_GROUPS },
+  { name: '2 x Vegie Wrap', description: `A veggie wrap with fresh salad. ${BOGOF} Make it a meal (fries and a drink each) for both wraps for just £5 more.`, category: "Today's Offers", icon: '🎁', variants: WRAP_OFFER_VARIANTS(5), optionGroups: WRAP_OFFER_GROUPS },
   { name: '2 x Garlic Bread', description: 'Toasted bread with garlic butter. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(9.99) },
   { name: '2 x Parmesan', description: 'Choose 2 flavours from our Parmesan range, each topped with a double cheese melt. Buy one, get one free — this price covers both.', category: "Today's Offers", icon: '🎁', variants: singlePrice(17.99), optionGroups: [PARMESAN_FLAVOUR_CHOICE] },
 ];

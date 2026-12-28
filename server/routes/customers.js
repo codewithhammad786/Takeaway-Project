@@ -124,6 +124,7 @@ function reshapeOrderItemForCart(item) {
     price: item.price,
     quantity: item.quantity,
     selectedOptions: item.selectedGroups && item.selectedGroups.length ? item.selectedOptions : [],
+    selectedGroups: item.selectedGroups && item.selectedGroups.length ? item.selectedGroups.map((g) => ({ label: g.label, choices: [...g.choices] })) : [],
     removedToppings,
     addedToppings,
   };
